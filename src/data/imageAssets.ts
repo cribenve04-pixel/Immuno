@@ -10,6 +10,10 @@ import tlrMyd88TrifPathway from '../assets/images/tlr_myd88_trif_pathway_1793614
 import mhc1VsMhc2Pathways from '../assets/images/mhc1_vs_mhc2_pathways_1793615522510.jpg';
 import crossPresAndSuperantigen from '../assets/images/cross_pres_and_superantigen_1793615539507.jpg';
 import bCellCheckpoints from '../assets/images/b_cell_checkpoints_pre_bcr_tolerance_1793616924414.jpg';
+import complementCascadeMac from '../assets/images/complement_cascade_mac_1796304751782.jpg';
+import mucosalIgaVaccines from '../assets/images/mucosal_iga_vaccines_1796304752648.jpg';
+import hypersensitivityMastCell from '../assets/images/hypersensitivity_mast_cell_1796304754034.jpg';
+import transplantHlaTolerance from '../assets/images/transplant_hla_tolerance_1796304759593.jpg';
 
 export const IMAGES = {
   heroCover,
@@ -24,5 +28,12 @@ export const IMAGES = {
   mhc1VsMhc2Pathways,
   crossPresAndSuperantigen,
   bCellCheckpoints,
+  complementCascadeMac,
+  mucosalIgaVaccines,
+  hypersensitivityMastCell,
+  transplantHlaTolerance,
 };
+
+export type ImageAssetKey = keyof typeof IMAGES;
+
 

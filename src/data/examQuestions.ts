@@ -512,7 +512,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "03. Immunologia - 06.10.25",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Soriani",
-    "question": "Quale componente sensorio nuclea l'inflammasoma canonico NLRP3 in risposta a efflusso di potassio, cristalli di acido urato o ROS?",
+    "question": "Quale proteina sensore citosolica nuclea il classico inflammasoma canonico in risposta a efflusso di potassio, cristalli di urato monosodico o specie reattive dell'ossigeno (ROS)?",
     "options": [
       "AIM2 con dominio HIN-200",
       "NLRC4 con dominio CARD",
@@ -710,7 +710,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Immunologia - 13.10.25",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale integrina leucocitaria dimerica (alfa4-beta7) interagisce specificamente con MAdCAM-1 per dirigere l'homing linfocitario nella lamina propria intestinale?",
+    "question": "Quale integrina leucocitaria dimerica interagisce specificamente con MAdCAM-1 per dirigere l'homing linfocitario nella lamina propria intestinale?",
     "options": [
       "VLA-4 (alfa4-beta1)",
       "LFA-1 (alfaL-beta2)",
@@ -1304,7 +1304,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "17. Immunologia - 6.11.2025",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore di morte della superfamiglia del TNF espresso sulle cellule bersaglio lega il ligando FasL (CD178) up-regolato sui CTL attivati?",
+    "question": "Quale recettore di morte della superfamiglia del TNF espresso sulle cellule bersaglio lega il ligando CD178 up-regolato sui CTL attivati per innescare l'apoptosi estrinseca?",
     "options": [
       "DR5",
       "TRAIL-R1 (DR4)",
@@ -2024,7 +2024,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "31. Immunologia - 11.12.2025",
     "topicCategory": "Immunodeficienze (SCID, Bruton, HIV & AIDS)",
     "professor": "Molfetta",
-    "question": "Quale alterazione molecolare ed enzimatica è alla base della Agammaglobulinemia legata al sesso (Malattia di Bruton)?",
+    "question": "Quale alterazione molecolare ed enzimatica è alla base dell'agammaglobulinemia legata al cromosoma X (XLA), caratterizzata da arresto maturativo allo stadio pro-B/pre-B?",
     "options": [
       "Mutazione della catena pesante mu",
       "Deficit della proteina transmembrana CD19",
@@ -2366,7 +2366,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Immunologia - 08.10.25",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale alterazione molecolare a carico della subunità beta2 delle integrine (CD18) causa il Deficit di Adesione Leucocitaria di tipo 1 (LAD-1)?",
+    "question": "Quale alterazione molecolare è responsabile del Deficit di Adesione Leucocitaria di tipo 1 (LAD-1), impedendo l'adesione salda dei neutrofili all'endotelio?",
     "options": [
       "Mancata espressione o mutazione di CD18 che impedisce l'assemblaggio di LFA-1 e Mac-1",
       "Deficit del trasportatore di fucosio (SLC35C1)",
@@ -3104,7 +3104,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "17. Immunologia - 6.11.2025",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Nella degranulazione citotossica, quale marcatore di membrana dei granuli lisosomiali (LAMP-1) viene esposto sulla superficie cellulare e funge da test diagnostico di degranulazione?",
+    "question": "Nella degranulazione citotossica, quale marcatore di membrana dei granuli lisosomiali viene esposto temporaneamente sulla superficie cellulare e funge da test citofluorimetrico di degranulazione?",
     "options": [
       "CD25",
       "CD69",
@@ -3194,7 +3194,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Immunologia - 12.11.2025",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale sottopopolazione periferica di cellule NK umane mostra fenotipo CD56-bright CD16-negativo e risiede preferenzialmente nei linfonodi secernendo elevated quantità di citochine?",
+    "question": "Quale sottopopolazione di cellule NK umane presenta fenotipo CD16-negativo/dim, risiede preferenzialmente nei linfonodi ed è specializzata nella secrezione di elevate quantità di citochine (come IFN-gamma) anziché nella citotossicità immediata?",
     "options": [
       "Cellule NK CD56-bright",
       "Cellule NK CD56-dim",
@@ -3230,7 +3230,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "20. Immunologia - 13.11.2025",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Molfetta",
-    "question": "Quale recettore costimolatorio espresso dai Tfh lega ICOSL espresso sul linfocita B ed è fondamentale per la formazione del centro germinativo?",
+    "question": "Quale recettore costimolatorio inducibile espresso ad alti livelli dai linfociti Tfh lega il ligando B7-H2 (CD275) sul linfocita B ed è fondamentale per la formazione del centro germinativo?",
     "options": [
       "CD28",
       "ICOS (CD278)",
@@ -3950,7 +3950,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "33. Immunologia - 17.12.25",
     "topicCategory": "Immunodeficienze (SCID, Bruton, HIV & AIDS)",
     "professor": "Molfetta",
-    "question": "Quale fattore di restrizione cellulare innato (noto anche come BST-2) trattiene i virioni maturi di HIV neo-gemmati legati alla membrana plasmatica ed è antagonizzato dalla proteina virale Vpu?",
+    "question": "Quale fattore di restrizione cellulare innato trattiene i virioni maturi di HIV neo-gemmati ancorati alla membrana plasmatica ed è antagonizzato dalla proteina accessoria virale Vpu?",
     "options": [
       "TRIM5-alfa",
       "SAMHD1",
@@ -4472,7 +4472,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. PRR, Inflammasoma & Risposta Infiammatoria",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Soriani",
-    "question": "Quale lectina di membrana transmembrana (CD209) riconosce residui ad alto contenuto di mannosio e fucose su gp120 di HIV e sulla parete di Mycobacterium tuberculosis?",
+    "question": "Quale recettore lectinico di tipo C espresso sulle cellule dendritiche riconosce residui ricchi di mannosio e fucosio su gp120 di HIV e sulla parete di Mycobacterium tuberculosis?",
     "options": [
       "Dectin-2",
       "Langerina (CD207)",
@@ -4490,7 +4490,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale subunità recettoriale comune (CD132) è condivisa dai recettori eterodimerici o eterotrimerici per IL-2, IL-4, IL-7, IL-9, IL-15 e IL-21?",
+    "question": "Quale subunità recettoriale transmembrana è condivisa dai recettori eterodimerici o eterotrimerici per IL-2, IL-4, IL-7, IL-9, IL-15 e IL-21?",
     "options": [
       "Subunità gp130",
       "Catena beta comune (CD131)",
@@ -4706,7 +4706,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Organi Linfoidi Secondari & Traffico Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale integrina leucocitaria dimerica (nota anche come LPAM-1) interagisce con MAdCAM-1 sulle venule mucosali della lamina propria intestinale guidando l'homing enterico?",
+    "question": "Quale integrina leucocitaria dimerica interagisce con MAdCAM-1 sulle venule mucosali della lamina propria intestinale guidando selettivamente l'homing enterico?",
     "options": [
       "Integrina alfa-L / beta-2 (LFA-1)",
       "Integrina alfa-4 / beta-1 (VLA-4)",
@@ -4742,7 +4742,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "01. Barriere Epiteliali & Peptidi Antimicrobici",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale famiglia di proteine eterodimeriche citosoliche solubili dei neutrofili (S100A8 e S100A9) esercita azione antimicrobica chelando gli ioni zinco e manganese?",
+    "question": "Quale proteina eterodimerica abbondante nel citosol dei neutrofili esercita azione antimicrobica tramite immunità nutrizionale, chelando gli ioni zinco e manganese essenziali ai batteri?",
     "options": [
       "Selectine",
       "Calprotectina",
@@ -4886,7 +4886,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale subunità proteica transmembrana comune (CD130 o gp130) è utilizzata per la trasduzione del segnale recettoriale da parte di IL-6, IL-11 e LIF?",
+    "question": "Quale subunità proteica transmembrana comune è utilizzata per la trasduzione del segnale recettoriale da parte delle citochine IL-6, IL-11 e LIF?",
     "options": [
       "Catena gamma comune (CD132)",
       "Glicoproteina 130 (gp130)",
@@ -4958,7 +4958,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale recettore 'scavenger' atipico per chemochine (ACKR1, precedentemente noto come antigene Duffy DARC) è espresso sugli eritrociti privo di proteina G e funge da serbatoio/tampone plasmatico?",
+    "question": "Quale recettore atipico 'scavenger' per chemochine, privo di accoppiamento a proteine G, è espresso sugli eritrociti fungendo da tampone/serbatoio plasmatico oltre che da recettore di ingresso per Plasmodium vivax?",
     "options": [
       "ACKR3 (CXCR7)",
       "Antigene dei gruppi sanguigni Duffy (ACKR1 / DARC)",
@@ -4994,7 +4994,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale fosfatasi citoplasmatica tirosinica (PTPN22, nota anche come Lyp) funge da regolatore negativo defosforilando le chinasi Lck e ZAP-70 ed è associata ad autoimmunità multipla?",
+    "question": "Quale tirosina fosfatasi citoplasmatica funge da regolatore negativo nei linfociti T defosforilando Lck e ZAP-70, la cui variante polimorfica R620W è fortemente associata ad autoimmunità multipla?",
     "options": [
       "Fosfatasi CD45",
       "Fosfatasi calcineurina",
@@ -5066,7 +5066,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Biologia dei Neutrofili, Fagocitosi & NOX2",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "In quale compartimento granulare o vescicolare dei neutrofili risiede la metalloproteinasi di matrice 9 (MMP-9 o gelatinasi B), mobilizzata con facilità per degradare la membrana basale endoteliale?",
+    "question": "In quale compartimento granulare o vescicolare dei neutrofili risiede principalmente la metalloproteinasi di matrice 9 (MMP-9), mobilizzata con facilità per degradare la membrana basale endoteliale?",
     "options": [
       "Granuli primari azzurrofili",
       "Vescicole secretorie di endocitosi",
@@ -5264,7 +5264,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Cascata di Adesione & Stravaso Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale ligando tetrasaccaridico fucosilato e sialilato (CD15s) presente su glicoproteine come PSGL-1 è essenziale per il legame con la P-selectina e l'E-selectina durante il rolling leucocitario?",
+    "question": "Quale motivo tetrasaccaridico fucosilato e sialilato presente su glicoproteine leucocitarie come PSGL-1 è essenziale per il legame con la P-selectina e l'E-selectina durante il rolling?",
     "options": [
       "Acido ialuronico ad alto peso molecolare",
       "Eparan solfato",
@@ -5300,7 +5300,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Cascata di Adesione & Stravaso Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale mutazione autosomica recessiva a carico del gene ITGB2 (localizzato sul cromosoma 21q22.3) provoca il Deficit di Adesione Leucocitaria di tipo 1 (LAD-1)?",
+    "question": "Quale difetto genetico autosomico recessivo localizzato sul cromosoma 21q22.3 provoca il Deficit di Adesione Leucocitaria di tipo 1 (LAD-1)?",
     "options": [
       "Mutazione della catena comune beta-2 delle integrine (CD18)",
       "Mutazione selettiva della catena alfa-L (CD11a)",
@@ -5336,7 +5336,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Cascata di Adesione & Stravaso Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale integrina leucocitaria della famiglia beta-1 (VLA-4 o alfa-4/beta-1, CD49d/CD29) media l'adesione salda e lo stravaso di monociti, linfociti ed eosinofili legando VCAM-1 sull'endotelio infiammato?",
+    "question": "Quale integrina leucocitaria della famiglia beta-1 media l'adesione salda e lo stravaso di monociti, linfociti ed eosinofili legando VCAM-1 sull'endotelio infiammato?",
     "options": [
       "Mac-1 (CD11b/CD18)",
       "LFA-1 (CD11a/CD18)",
@@ -5408,7 +5408,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "17. Cellule NK & Meccanismi Molecolari di Citotossicità",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale marcatore glicoproteico della membrana lisosomiale (LAMP-1) viene esposto sulla superficie esterna delle cellule NK e CTL durante l'esocitosi dei granuli e funge da test citofluorimetrico di degranulazione attiva?",
+    "question": "Quale marcatore glicoproteico della membrana lisosomiale viene esposto sulla superficie esterna delle cellule NK e dei CTL durante l'esocitosi dei granuli litici e funge da test citofluorimetrico di degranulazione attiva?",
     "options": [
       "CD69",
       "CD25",
@@ -5516,7 +5516,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "18. Recettori Attivatori ed Inibitori delle Cellule NK",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore naturale di citotossicità (NCR1 o CD335) è espresso costitutivamente su tutte le cellule NK umane a riposo e trasduce attraverso eterodimeri o omodimeri di CD3-zeta e catene Fc-epsilon-RI-gamma contenenti ITAM?",
+    "question": "Quale recettore naturale di citotossicità (NCR) è espresso costitutivamente su tutte le cellule NK umane a riposo e trasduce il segnale attraverso CD3-zeta e catene Fc-epsilon-RI-gamma contenenti ITAM?",
     "options": [
       "NKp46",
       "NKp44",
@@ -5534,7 +5534,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "18. Recettori Attivatori ed Inibitori delle Cellule NK",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale membro della famiglia dei Natural Cytotoxicity Receptors (NCR2 o CD336) NON è espresso sulle cellule NK quiescenti ma viene rapidamente indotto sulla membrana in seguito ad attivazione con citochine come IL-2 o IL-15?",
+    "question": "Quale membro della famiglia dei Natural Cytotoxicity Receptors (NCR) NON è espresso sulle cellule NK quiescenti ma viene rapidamente indotto in membrana dopo attivazione con IL-2 o IL-15 e trasduce tramite DAP12?",
     "options": [
       "NKp46",
       "NKp44",
@@ -5570,7 +5570,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "18. Recettori Attivatori ed Inibitori delle Cellule NK",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore attivatorio e di adesione espresso dalle cellule NK (DNAM-1 o CD226) compete con il checkpoint inibitorio TIGIT per il legame con i ligandi CD155 (PVR) e CD112 (Nectina-2)?",
+    "question": "Quale recettore attivatorio e di adesione espresso dalle cellule NK compete con il checkpoint inibitorio TIGIT per il legame con i ligandi CD155 (PVR) e CD112 (Nectina-2)?",
     "options": [
       "CD16a",
       "CD94",
@@ -5660,7 +5660,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Recettori KIR, Educazione NK & ADCC",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore di membrana a bassa affinità per il frammento Fc delle immunoglobuline (Fc-gamma-RIIIA o CD16a) è espresso sulla maggior parte delle cellule NK periferiche mediando la citotossicità cellulare anticorpo-dipendente (ADCC)?",
+    "question": "Quale recettore di membrana a bassa affinità per il frammento Fc delle IgG è espresso sulla maggior parte delle cellule NK periferiche mediando la citotossicità cellulare anticorpo-dipendente (ADCC)?",
     "options": [
       "CD16a (Fc-gamma-RIIIA)",
       "CD32a (Fc-gamma-RIIA)",
@@ -5732,7 +5732,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "17. Cellule NK & Meccanismi Molecolari di Citotossicità",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore della superfamiglia del TNF espresso sulle cellule bersaglio lega FasL (CD178) inducendo la formazione del complesso DISC e l'autoattivazione della caspasi-8 nell'apoptosi estrinseca mediata da CTL ed NK?",
+    "question": "Quale recettore della superfamiglia del TNF espresso sulle cellule bersaglio lega il ligando CD178 inducendo la formazione del complesso DISC e l'autoattivazione della caspasi-8 nell'apoptosi estrinseca mediata da CTL ed NK?",
     "options": [
       "Fas (CD95 / APO-1)",
       "Recettore TNF-R2",
@@ -5822,7 +5822,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Organi Linfoidi Secondari & Traffico Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale popolazione macrofagica specializzata risiede nel seno sottocapsulare del linfonodo esprimendo alti livelli di CD169 (Sialoadesina) per catturare virus e batteri intatti dalla linfa afferente e trasferirli ai linfociti B follicolari?",
+    "question": "Quale popolazione macrofagica specializzata linfonodale esprime alti livelli di CD169 (Sialoadesina) all'interfaccia con la linfa afferente per catturare virus e immunocomplessi intatti e trasferirli direttamente ai linfociti B follicolari?",
     "options": [
       "Macrofagi dei cordoni midollari",
       "Macrofagi del seno sottocapsulare (SSM)",
@@ -5840,7 +5840,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "01. Fondamenti del Sistema Immunitario ed Ematopoiesi",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale recettore tirosina chinasico della famiglia RTK di classe III (noto anche come CD135) è espresso sui progenitori ematopoietici precoci ed è fondamentale per lo sviluppo delle cellule dendritiche convenzionali e plasmacitoidi?",
+    "question": "Quale recettore tirosina chinasico della famiglia RTK di classe III è espresso sui progenitori ematopoietici precoci ed è fondamentale per lo sviluppo delle cellule dendritiche convenzionali e plasmacitoidi?",
     "options": [
       "c-Kit (CD117)",
       "Recettore M-CSFR (CD115)",
@@ -5894,7 +5894,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. PRR, Inflammasoma & Risposta Infiammatoria",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Soriani",
-    "question": "Quale inflammasoma è formato da una proteina sensore (Pyrin o marenostrina) che monitora lo stato di modificazione o inattivazione delle piccole GTPasi RhoA indotto da tossine batteriche (come quelle di Clostridium difficile)?",
+    "question": "Quale inflammasoma utilizza una proteina sensore che monitora indirettamente l'inattivazione delle piccole GTPasi RhoA indotta da tossine batteriche (come quelle di Clostridium difficile) ed è mutato nella Febbre Mediterranea Familiare?",
     "options": [
       "Inflammasoma NLRP3",
       "Inflammasoma Pyrin (codificato dal gene MEFV)",
@@ -5912,7 +5912,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. PRR, Inflammasoma & Risposta Infiammatoria",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Soriani",
-    "question": "Quale alarmina appartenente alla famiglia delle citochine dell'IL-1 (IL-33) è localizzata constitutivamente nel nucleo delle cellule epiteliali ed endoteliali e viene rilasciata a seguito di necrosi legando il recettore ST2 (IL-1RL1)?",
+    "question": "Quale alarmina appartenente alla famiglia dell'IL-1 è localizzata costitutivamente nel nucleo delle cellule epiteliali ed endoteliali e viene rilasciata a seguito di necrosi legando il recettore ST2 (IL-1RL1)?",
     "options": [
       "Interleuchina-1-alfa",
       "Interleuchina-18",
@@ -5948,7 +5948,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale gruppo di citochine antivirali (Interferoni di tipo III o IFN-lambda) segnala attraverso il recettore eterodimerico IFNLR1 / IL-10R2 espresso primariamente sulle cellule epiteliali delle barriere respiratorie ed intestinali?",
+    "question": "Quale gruppo di citochine antivirali segnala attraverso un recettore eterodimerico comprendente la subunità IL-10R2 espresso selettivamente sulle cellule epiteliali delle barriere respiratorie e intestinali?",
     "options": [
       "IFN-lambda-1, IFN-lambda-2, IFN-lambda-3 e IFN-lambda-4",
       "IFN-alfa e IFN-beta",
@@ -6056,7 +6056,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Cascata di Adesione & Stravaso Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale proteina guanine nucleotide exchange factor (GEF) attivata dal calcio e dal diacilglicerolo (CalDAG-GEFI) è essenziale per attivare la GTPasi Rap1 nella segnalazione inside-out delle integrine neutrofile?",
+    "question": "Quale fattore di scambio nucleotidico (GEF) attivato da calcio e diacilglicerolo è essenziale per attivare la GTPasi Rap1 nella segnalazione inside-out delle integrine neutrofile?",
     "options": [
       "SOS1",
       "Vav1",
@@ -6092,7 +6092,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Recettori KIR, Educazione NK & ADCC",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore inibitorio polimorfico della famiglia KIR a tre domini extracellulari (KIR3DL1) riconosce specificamente l'epitopo pubblico HLA-Bw4 condiviso da un sottogruppo di molecole HLA-B e HLA-A?",
+    "question": "Quale recettore inibitorio polimorfico della famiglia KIR a tre domini extracellulari riconosce specificamente l'epitopo pubblico HLA-Bw4 condiviso da un sottogruppo di molecole HLA-B e HLA-A?",
     "options": [
       "KIR3DL1",
       "KIR2DL1",
@@ -6110,7 +6110,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Recettori KIR, Educazione NK & ADCC",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore inibitorio transmembrana della famiglia delle Ig-like transcript (LILRB1 / ILT2 o CD85j) espresso sulle cellule NK e CTL lega con alta affinità la catena conservata non polimorfica beta2-microglobulina delle molecole HLA di classe I?",
+    "question": "Quale recettore inibitorio transmembrana della famiglia delle Ig-like transcript espresso su cellule NK e CTL riconosce un'ampia gamma di molecole HLA di classe I legando il dominio alfa-3 e la beta2-microglobulina?",
     "options": [
       "KIR2DL4",
       "LILRB1 (ILT2 / CD85j)",
@@ -6128,7 +6128,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "18. Recettori Attivatori ed Inibitori delle Cellule NK",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore eterodimerico lectinico di tipo C attivatorio (CD94/NKG2C) riconosce HLA-E e si associa alla catena adattatrice DAP12 per inviare segnali litici nelle cellule NK adaptive?",
+    "question": "Quale recettore eterodimerico lectinico di tipo C attivatorio riconosce HLA-E e si associa alla catena adattatrice DAP12 per inviare segnali litici nelle cellule NK adaptive?",
     "options": [
       "CD94 / NKG2A",
       "KIR2DL1",
@@ -6146,7 +6146,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Biologia dei Neutrofili, Fagocitosi & NOX2",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale difetto genetico molecolare a carico della proteina regolatrice del traffico lisosomiale LYST (gene CHS1) provoca la Sindrome di Chediak-Higashi?",
+    "question": "Quale difetto genetico molecolare è responsabile della Sindrome di Chediak-Higashi, caratterizzata da albinismo oculocutaneo parziale e difettosa attività citotossica di NK e neutrofili?",
     "options": [
       "Mutazione della subunità catalitica della tirosina chinasi Syk",
       "Deficit della proteina adattatrice MyD88",
@@ -6182,7 +6182,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "01. Barriere Epiteliali & Peptidi Antimicrobici",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale pentraxina 'lunga' prodotta localmente da cellule endoteliali, macrofagi e cellule dendritiche in risposta a TNF e IL-1 funge da opsonina solubile riconoscendo Aspergillus fumigatus?",
+    "question": "Quale opsonina solubile a catena lunga (omologa strutturale di CRP e SAP) viene prodotta localmente da cellule endoteliali, macrofagi e cellule dendritiche in risposta a TNF e IL-1 riconoscendo Aspergillus fumigatus?",
     "options": [
       "Proteina C reattiva (CRP)",
       "Pentraxina 3 (PTX3)",
@@ -6254,7 +6254,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale coppia di fattori trascrizionali della famiglia STAT (STAT5a e STAT5b) viene reclutata dalla catena beta del recettore per IL-2 ed è indispensabile per la trascrizione del master regulator FoxP3 nei linfociti Treg?",
+    "question": "Quale coppia di fattori trascrizionali della famiglia STAT viene reclutata dalla catena beta del recettore per IL-2 ed è indispensabile per la trascrizione del master regulator FoxP3 nei linfociti Treg?",
     "options": [
       "STAT1 e STAT2",
       "STAT5a e STAT5b",
@@ -6290,7 +6290,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Biologia dei Neutrofili, Fagocitosi & NOX2",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale recettore scavenger della classe B (CD36) presente sui macrofagi e cellule endoteliali riconosce fosfolipidi ossidati (oxLDL) e acidi grassi a catena lunga senza subire downregulation a feedback?",
+    "question": "Quale recettore scavenger di classe B presente su macrofagi e cellule endoteliali riconosce fosfolipidi ossidati (oxLDL) e acidi grassi a catena lunga senza subire downregulation a feedback?",
     "options": [
       "SR-A1 (CD204)",
       "MARCO",
@@ -6308,7 +6308,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Biologia dei Neutrofili, Fagocitosi & NOX2",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale recettore fosfatidilserina-specifico transmembrana (TIM-4 o TIMD4) espresso selettivamente sui macrofagi tissutali della milza e del peritoneo media l'efferocitosi delle cellule apoptotiche?",
+    "question": "Quale recettore transmembrana fosfatidilserina-specifico espresso selettivamente sui macrofagi tissutali della milza e del peritoneo media l'efferocitosi delle cellule apoptotiche?",
     "options": [
       "TIM-4",
       "TIM-3",
@@ -6344,7 +6344,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "18. Recettori Attivatori ed Inibitori delle Cellule NK",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale checkpoint inibitorio appartenente alla superfamiglia delle immunoglobuline (TIGIT) compete con DNAM-1 per il legame con PVR (CD155) e trasduce segnali inibitori nelle cellule NK attraverso motivi ITIM ed ITT-like?",
+    "question": "Quale checkpoint inibitorio appartenente alla superfamiglia delle immunoglobuline compete con DNAM-1 per il legame con PVR (CD155) e trasduce segnali inibitori nelle cellule NK attraverso motivi ITIM ed ITT-like?",
     "options": [
       "PD-1",
       "CTLA-4",
@@ -6362,7 +6362,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Recettori KIR, Educazione NK & ADCC",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore KIR atipico (KIR2DL4 o CD158d) risiede prevalentemente negli endosomi delle cellule NK deciduali (dNK) legando la molecola monomorfa HLA-G e stimolando la secrezione di citochine pro-angiogeniche senza indurre lisi litica?",
+    "question": "Quale recettore KIR atipico risiede prevalentemente negli endosomi delle cellule NK deciduali (dNK), lega la molecola monomorfa HLA-G e stimola la secrezione di citochine pro-angiogeniche senza indurre citolisi?",
     "options": [
       "KIR2DL1",
       "KIR2DS4",
@@ -6380,7 +6380,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "01. Fondamenti del Sistema Immunitario ed Ematopoiesi",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale popolazione di progenitori midollari linfo-mieloidi intermedi (LMPP) mantiene la capacità differenziativa sia verso la linea linfoide (B, T, NK) sia verso granulociti e monociti, ma ha perso irreversibilmente il potenziale eritroide e megacariocitico?",
+    "question": "Quale popolazione di progenitori midollari intermedi mantiene la capacità differenziativa sia verso la linea linfoide (B, T, NK) sia verso granulociti e monociti, avendo però perso irreversibilmente il potenziale eritroide e megacariocitico?",
     "options": [
       "LMPP (Lymphoid-primed Multipotent Progenitor)",
       "MEP (Megakaryocyte-Erythroid Progenitor)",
@@ -6470,7 +6470,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "17. Cellule NK & Meccanismi Molecolari di Citotossicità",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale ligando apoptotico espresso sui granuli litici e sulla membrana di CTL ed NK (TRAIL o CD253) lega i recettori con dominio di morte DR4 e DR5 inducendo apoptosi selettiva nelle cellule neoplastiche?",
+    "question": "Quale ligando apoptotico espresso sulla membrana di CTL e cellule NK lega i recettori con dominio di morte DR4 e DR5 inducendo apoptosi selettiva nelle cellule neoplastiche?",
     "options": [
       "FasL",
       "TRAIL (TNF-Related Apoptosis-Inducing Ligand)",
@@ -6542,7 +6542,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Biologia dei Neutrofili, Fagocitosi & NOX2",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale enzima antiossidante intracellulare converte il perossido di idrogeno (H2O2) in acqua e ossigeno molecolare (2 H2O2 -> 2 H2O + O2) ed è assente o carente nei batteri catalasi-negativi come lo Streptococcus pneumoniae?",
+    "question": "Quale enzima antiossidante intracellulare converte il perossido di idrogeno (H2O2) in acqua e ossigeno molecolare (2 H2O2 -> 2 H2O + O2), la cui presenza nei batteri spiega la suscettibilità alle infezioni nella Malattia Granulomatosa Cronica (CGD)?",
     "options": [
       "Mieloperossidasi",
       "Catalasi",
@@ -6560,7 +6560,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "05. Citochine, Recettori & Trasduzione JAK-STAT",
     "topicCategory": "Citochine, JAK-STAT & Chemochine",
     "professor": "Morrone",
-    "question": "Quale citochina pleiotropica della famiglia del TGF-beta è secreta in forma latente legata al peptide LAP (Latency-Associated Peptide) e richiede l'attivazione mediata dalle integrine alfaV-beta6 o alfaV-beta8 per agire sui recettori TGFBR1/2?",
+    "question": "Quale citochina pleiotropica immunosoppressiva viene secreta in forma latente legata al peptide LAP (Latency-Associated Peptide) e richiede l'attivazione meccanica mediata dalle integrine alfaV-beta6 o alfaV-beta8?",
     "options": [
       "Interleuchina-10",
       "Interleuchina-35",
@@ -6596,7 +6596,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "06. Cascata di Adesione & Stravaso Leucocitario",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Morrone",
-    "question": "Quale metalloproteinasi solubile (MMP-8 o collagenasi neutrofila) contenuta nei granuli specifici e terziari viene rilasciata per degradare specificamente il collagene interstiziale di tipo I, II e III facilitando l'avanzamento tissutale del neutrofilo?",
+    "question": "Quale metalloproteinasi solubile contenuta nei granuli specifici dei neutrofili viene rilasciata per degradare il collagene interstiziale di tipo I, II e III facilitando la migrazione tissutale?",
     "options": [
       "MMP-8 (Collagenasi neutrofila)",
       "MMP-2",
@@ -6632,7 +6632,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "17. Cellule NK & Meccanismi Molecolari di Citotossicità",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale alterazione genetica nel gene PRF1 (localizzato sul cromosoma 10q22) è responsabile della forma più frequente di Linfoistiocitosi Emofagocitica Familiare (FHL2)?",
+    "question": "Quale alterazione genetica autosomica recessiva mappata sul cromosoma 10q22 è responsabile della Linfoistiocitosi Emofagocitica Familiare di tipo 2 (FHL2)?",
     "options": [
       "Mutazione della proteina sintassina-11",
       "Delezione del dominio CARD di caspasi-1",
@@ -6650,7 +6650,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Recettori KIR, Educazione NK & ADCC",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale citochina infiammatoria dimerica prodotta dai macrofagi (IL-12) sinergizza potentemente con l'IL-18 nell'indurre la massima trascrizione e secrezione di IFN-gamma da parte delle cellule NK senza richiedere degranulazione litica?",
+    "question": "Quale citochina eterodimerica prodotta da macrofagi e cellule dendritiche sinergizza potentemente con l'IL-18 nell'indurre la massima secrezione di IFN-gamma da parte delle cellule NK senza richiedere degranulazione litica?",
     "options": [
       "Interleuchina-4",
       "Interleuchina-10",
@@ -6668,7 +6668,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "04. Biologia dei Neutrofili, Fagocitosi & NOX2",
     "topicCategory": "Immunità Innata, PRR & Barriere",
     "professor": "Galandrini",
-    "question": "Quale recettore tirosina chinasico della famiglia TAM (Axl, MerTK e Tyro3) espresso sui macrofagi lega la proteina Gas6 o la Proteina S complessata con la fosfatidilserina per spegnere la flogosi durante l'efferocitosi?",
+    "question": "Quale famiglia di recettori tirosina chinasici espressi sui macrofagi lega Gas6 o la Proteina S complessata con la fosfatidilserina delle cellule apoptotiche per spegnere la flogosi durante l'efferocitosi?",
     "options": [
       "Recettori della famiglia TAM (Tyro3, Axl, MerTK)",
       "Recettori TLR4",
@@ -6686,7 +6686,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "19. Recettori KIR, Educazione NK & ADCC",
     "topicCategory": "Cellule NK & Linfociti Citotossici",
     "professor": "Galandrini",
-    "question": "Quale recettore tirosina chinasico non recettoriale (chinasi Csk) mantiene i recettori inibitori e le chinasi della famiglia Src in uno stato inattivo fosforilandone la tirosina inibitrice C-terminale (Tyr505 in Lck, Tyr527 in Fyn)?",
+    "question": "Quale tirosina chinasi citoplasmatica mantiene le chinasi della famiglia Src in uno stato autoinibito fosforilandone la tirosina regolatoria C-terminale (Tyr505 in Lck, Tyr527 in Fyn)?",
     "options": [
       "ZAP-70",
       "Csk (C-terminal Src Kinase)",
@@ -6938,7 +6938,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Struttura delle Immunoglobuline & Isotipi",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale polipeptide addizionale (catena J) unito da ponti disolfuro è indispensabile per consentire la polimerizzazione e la conformazione pentamerica secretoria delle IgM?",
+    "question": "Quale polipeptide addizionale unito tramite ponti disolfuro è indispensabile per la polimerizzazione pentamerica delle IgM e dimerica delle IgA secretorie?",
     "options": [
       "Componente secretoria SC",
       "Catena J (Joining chain)",
@@ -7118,7 +7118,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Centro Germinativo, Switch & Ipermutazione",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale recettore inibitorio solubile o di membrana espresso sui linfociti B naive (CD32b o Fc-gamma-RIIB) media il fenomeno fisiologico del 'feedback anticorpale' spegnendo l'attivazione quando lega immunocomplessi IgG?",
+    "question": "Quale recettore inibitorio dotato di motivo ITIM espresso sui linfociti B media il fenomeno fisiologico del 'feedback anticorpale' spegnendo l'attivazione quando co-aggrega con il BCR tramite immunocomplessi IgG?",
     "options": [
       "Fc-gamma-RI (CD64)",
       "CD19",
@@ -7190,7 +7190,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Struttura delle Immunoglobuline & Isotipi",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale recettore solubile o di membrana della famiglia delle lectine di tipo C (CD23 o Fc-epsilon-RII) regola negativamente la sintesi di IgE legando le catene epsilon a bassa affinità?",
+    "question": "Quale recettore a bassa affinità per le IgE appartenente alla famiglia delle lectine di tipo C è espresso sui linfociti B maturi e regola la sintesi delle IgE e la presentazione antigenica facilitata?",
     "options": [
       "Fc-epsilon-RI",
       "Galectina-9",
@@ -7262,7 +7262,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "08. Ontogenesi dei Linfociti B & Selezione Midollare",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale marcatore pan-B nucleare/citoplasmatico e poi di membrana (CD19) viene attivato precocemente dal fattore di trascrizione Pax-5 imponendo il commitment irreversibile al lignaggio B?",
+    "question": "Quale marcatore pan-B di membrana, componente del complesso co-recettoriale del BCR, viene trascritto precocemente sotto il controllo diretto di Pax-5 sancendo il commitment al lignaggio B?",
     "options": [
       "CD3",
       "CD14",
@@ -7316,7 +7316,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Centro Germinativo, Switch & Ipermutazione",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale citochina della famiglia del TNF (BAFF, nota anche come BLyS) prodotta da cellule dendritiche e macrofagi è indispensabile per la sopravvivenza dei linfociti B transizionali e follicolari maturi?",
+    "question": "Quale citochina della famiglia del TNF prodotta da cellule stromali, dendritiche e macrofagi è indispensabile per la sopravvivenza dei linfociti B transizionali e follicolari maturi?",
     "options": [
       "FasL",
       "TRAIL",
@@ -7334,7 +7334,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Centro Germinativo, Switch & Ipermutazione",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale ligando espresso dai linfociti T helper follicolari (CD40L o CD154) interagisce con il recettore CD40 sui linfociti B inducendo il segnale obbligatorio per l'avvio della reazione del centro germinativo e dello switch isotipico?",
+    "question": "Quale ligando della superfamiglia del TNF espresso dai linfociti T helper attivati (la cui mutazione causa la sindrome da Iper-IgM legata al cromosoma X) fornisce ai linfociti B il segnale obbligatorio per lo switch isotipico e la formazione del centro germinativo?",
     "options": [
       "CD80",
       "ICOSL",
@@ -7388,7 +7388,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "08. Ontogenesi dei Linfociti B & Selezione Midollare",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale tirosina chinasi citoplasmatica della famiglia Syk viene reclutata tramite doppi domini SH2 sui motivi ITAM fosforilati di Ig-alfa e Ig-beta a valle del BCR?",
+    "question": "Quale tirosina chinasi citoplasmatica dotata di doppi domini SH2 viene reclutata sui motivi ITAM fosforilati di Ig-alfa e Ig-beta a valle del BCR?",
     "options": [
       "ZAP-70",
       "Lck",
@@ -7406,7 +7406,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "08. Ontogenesi dei Linfociti B & Selezione Midollare",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale proteina scaffold specifica del lignaggio B (BLNK o SLP-65) viene fosforilata da Syk coordinando la formazione del 'signalosoma' con BTK, Grb2 e PLC-gamma-2?",
+    "question": "Quale proteina adattatrice scaffold specifica del lignaggio B viene fosforilata da Syk coordinando la formazione del 'signalosoma' con BTK, Grb2 e PLC-gamma-2?",
     "options": [
       "LAT",
       "SLP-76",
@@ -7460,7 +7460,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Centro Germinativo, Switch & Ipermutazione",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale DNA polimerasi 'translesione' priva di attività proofreading (polimerasi eta) inserisce mutazioni somatiche prevalentemente a carico delle coppie di basi adenina-timina (A:T) nelle regioni ipervariabili?",
+    "question": "Quale DNA polimerasi 'translesione' error-prone, priva di attività proofreading, inserisce mutazioni somatiche prevalentemente a carico delle coppie adenina-timina (A:T) durante l'ipermutazione somatica?",
     "options": [
       "DNA polimerasi delta",
       "DNA polimerasi alfa",
@@ -7514,7 +7514,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "07. Struttura delle Immunoglobuline & Isotipi",
     "topicCategory": "Linfociti B, Anticorpi & Centro Germinativo",
     "professor": "Galandrini",
-    "question": "Quale residuo glicidico conservato legato alla catena pesante (Asn297 nel dominio CH2 delle IgG) è strettamente indispensabile per mantenere la conformazione aperta dell'Fc e consentire il legame a C1q e ai recettori Fc-gamma-R?",
+    "question": "Quale modificazione post-traduzionale conservata nel dominio CH2 della catena pesante delle IgG è indispensabile per mantenere la conformazione aperta dell'Fc e consentire il legame a C1q e ai recettori Fc-gamma-R?",
     "options": [
       "O-glicosilazione su serina 120",
       "N-glicosilazione a livello dell'asparagina 297 (Asn297)",
@@ -7766,7 +7766,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "10. Processazione e Presentazione Antigenica",
     "topicCategory": "MHC, HLA & Presentazione Antigenica",
     "professor": "Morrone",
-    "question": "Quale aminopeptidasi del reticolo endoplasmatico (ERAP1) accorcia i peptidi trasportati da TAP che risultano troppo lunghi rifilandoli alla lunghezza ottimale di 8-9 aminoacidi per la tasca di MHC-I?",
+    "question": "Quale aminopeptidasi residente nel reticolo endoplasmatico accorcia all'estremità N-terminale i peptidi trasportati da TAP rifilandoli alla lunghezza ottimale di 8-9 aminoacidi per la tasca di MHC-I?",
     "options": [
       "Catepsina S",
       "Caspasi-1",
@@ -7784,7 +7784,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "10. Processazione e Presentazione Antigenica",
     "topicCategory": "MHC, HLA & Presentazione Antigenica",
     "professor": "Morrone",
-    "question": "Quale proteina homotrimerica transmembrana (Ii o CD74) si assembla con gli eterodimeri neosintetizzati di MHC di classe II nel reticolo endoplasmatico impedendo il legame prematuro di peptidi citosolici?",
+    "question": "Quale proteina homotrimerica transmembrana si assembla con gli eterodimeri neosintetizzati di MHC di classe II nel reticolo endoplasmatico impedendo il legame prematuro di peptidi endogeni e indirizzandoli agli endosomi?",
     "options": [
       "Catena Invariante (Ii o CD74)",
       "Beta-2-microglobulina",
@@ -7820,7 +7820,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "10. Processazione e Presentazione Antigenica",
     "topicCategory": "MHC, HLA & Presentazione Antigenica",
     "professor": "Morrone",
-    "question": "Quale molecola non classica e non polimorfica di classe II localizzata negli endosomi acidificati (HLA-DM) catalizza il rilascio di CLIP consentendo il caricamento di peptidi antigenici ad alta affinità?",
+    "question": "Quale molecola non classica e non polimorfica di classe II localizzata nei compartimenti endosomiali acidificati catalizza il rilascio del frammento CLIP consentendo il caricamento di peptidi antigenici ad alta affinità su MHC-II?",
     "options": [
       "HLA-E",
       "HLA-G",
@@ -7856,7 +7856,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "10. Processazione e Presentazione Antigenica",
     "topicCategory": "MHC, HLA & Presentazione Antigenica",
     "professor": "Morrone",
-    "question": "Quale fattore di trascrizione anomico (CIITA, MHC Class II Transactivator) funge da master regulator dell'espressione di tutti i geni HLA di classe II ed è mutato nella Bare Lymphocyte Syndrome di tipo II?",
+    "question": "Quale coattivatore trascrizionale non legante direttamente il DNA funge da master regulator dell'espressione di tutti i geni HLA di classe II ed è frequentemente mutato nella Bare Lymphocyte Syndrome di tipo II?",
     "options": [
       "CIITA (Class II Major Histocompatibility Complex Transactivator)",
       "RFX5",
@@ -7874,7 +7874,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "10. Processazione e Presentazione Antigenica",
     "topicCategory": "MHC, HLA & Presentazione Antigenica",
     "professor": "Morrone",
-    "question": "Quale famiglia di glicoproteine non polimorfiche correlate ad MHC (famiglia CD1: CD1a, CD1b, CD1c, CD1d) è specializzata nella presentazione di antigeni lipidici e glicolipidici micobatterici ai linfociti T ed NKT?",
+    "question": "Quale famiglia di glicoproteine non polimorfiche strutturalmente correlate a MHC-I è specializzata nella presentazione di antigeni lipidici e glicolipidici micobatterici ai linfociti T e NKT?",
     "options": [
       "Famiglia Selectine",
       "Famiglia CD1 (CD1a-d)",
@@ -7892,7 +7892,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "10. Processazione e Presentazione Antigenica",
     "topicCategory": "MHC, HLA & Presentazione Antigenica",
     "professor": "Morrone",
-    "question": "Quale molecola correlata ad MHC di classe Ib (MR1) presenta metaboliti intermedi insolubili della biosintesi della riboflavina (vitamina B2) microbica ai linfociti MAIT (Mucosal-Associated Invariant T)?",
+    "question": "Quale molecola non polimorfica correlata a MHC di classe Ib presenta metaboliti intermedi della biosintesi della riboflavina (vitamina B2) microbica ai linfociti MAIT?",
     "options": [
       "HLA-G",
       "CD1d",
@@ -7964,7 +7964,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "11. Complesso TCR-CD3 & Trasduzione del Segnale T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale proteina adattatrice integrale di membrana palmitoilata (LAT) viene fosforilata su multiple tirosine da ZAP-70 fungendo da piattaforma centrale per il reclutamento di Grb2, Gads e PLC-gamma-1?",
+    "question": "Quale proteina adattatrice integrale di membrana palmitoilata nei linfociti T viene fosforilata su multiple tirosine da ZAP-70 fungendo da piattaforma per Grb2, Gads e PLC-gamma-1?",
     "options": [
       "SLP-76",
       "BLNK",
@@ -8000,7 +8000,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "11. Complesso TCR-CD3 & Trasduzione del Segnale T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale proteina canale calcio-selettiva della membrana plasmatica (ORAI1) si apre in risposta all'interazione fisica con la proteina sensore STIM1 del reticolo endoplasmatico esausto mediando l'influsso capacitativo SOCE?",
+    "question": "Quale proteina canale calcio-selettiva della membrana plasmatica si apre in risposta all'interazione fisica con la proteina sensore STIM1 del reticolo endoplasmatico svuotato, mediando l'influsso capacitativo SOCE?",
     "options": [
       "Canale ORAI1 (componente del canale CRAC)",
       "Canale P2X7",
@@ -8018,7 +8018,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "12. Sinapsi Immunologica & Costimolazione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale compartimento centrale della sinapsi immunologica (c-SMAC) concentra i complessi TCR-CD3, CD4/CD8 e le molecole costimolatorie CD28 durante il riconoscimento dell'APC?",
+    "question": "Quale compartimento della sinapsi immunologica concentra i complessi TCR-CD3, i corecettori CD4/CD8 e le molecole costimolatorie CD28 durante il riconoscimento dell'APC?",
     "options": [
       "SMAC periferico (p-SMAC)",
       "SMAC centrale (c-SMAC)",
@@ -8054,7 +8054,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "12. Sinapsi Immunologica & Costimolazione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale grande fosfatasi transmembrana tirosinica (CD45) viene fisicamente esclusa per ingombro sterico dalla zona di contatto centrale (d-SMAC/fuori dalla sinapsi) per consentire la persistenza della fosforilazione degli ITAM?",
+    "question": "Quale grande tirosina fosfatasi transmembrana con voluminoso ectodominio viene fisicamente esclusa per ingombro sterico dalla zona centrale della sinapsi immunologica per preservare la fosforilazione degli ITAM?",
     "options": [
       "CD28",
       "Calcineurina",
@@ -8072,7 +8072,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "12. Sinapsi Immunologica & Costimolazione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale recettore costimolatorio costitutivo dei linfociti T (CD28) lega le molecole B7-1 (CD80) e B7-2 (CD86) sulle APC attivando PI3K, Akt e la sintesi autocrina di IL-2?",
+    "question": "Quale recettore costimolatorio costitutivo espresso sui linfociti T naive lega B7-1 (CD80) e B7-2 (CD86) sulle APC attivando PI3K, Akt e la sintesi autocrina di IL-2?",
     "options": [
       "CD28",
       "CTLA-4",
@@ -8090,7 +8090,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "12. Sinapsi Immunologica & Costimolazione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale checkpoint inibitorio omologo a CD28 (CTLA-4 o CD152) possiede un'affinità 20-50 volte superiore per B7-1 e B7-2 ed esercita immunosoppressione sottraendo i ligandi mediante trans-endocitosi?",
+    "question": "Quale checkpoint inibitorio omologo a CD28 possiede un'affinità 20-50 volte superiore per B7-1 e B7-2 ed esercita immunosoppressione sottraendo i ligandi dalle APC mediante trans-endocitosi?",
     "options": [
       "PD-1",
       "CTLA-4 (CD152)",
@@ -8108,7 +8108,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "12. Sinapsi Immunologica & Costimolazione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale checkpoint inibitorio di membrana (PD-1 o CD279) contiene motivi ITIM ed ITSM citosolici che reclutano la fosfatasi SHP-2 spegnendo preferenzialmente la segnalazione di PI3K ed estinguendo la risposta T effettrice periferica?",
+    "question": "Quale checkpoint inibitorio di membrana dei linfociti T attivati contiene motivi ITIM e ITSM citosolici che reclutano la fosfatasi SHP-2, spegnendo la segnalazione di PI3K ed estinguendo la risposta effettrice periferica?",
     "options": [
       "CD28",
       "OX40",
@@ -8126,7 +8126,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "12. Sinapsi Immunologica & Costimolazione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale molecola costimolatoria inducibile della superfamiglia di CD28 (ICOS o CD278) è espressa ad altissimi livelli sui linfociti T helper follicolari (Tfh) ed è essenziale per la cooperazione con i linfociti B?",
+    "question": "Quale molecola costimolatoria inducibile della superfamiglia di CD28 è espressa ad altissimi livelli sui linfociti T helper follicolari (Tfh) ed è essenziale per la cooperazione con i linfociti B nel centro germinativo?",
     "options": [
       "CTLA-4",
       "PD-1",
@@ -8144,7 +8144,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "13. Differenziamento Linfociti T Helper: Th1 & Th2",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale fattore di trascrizione 'master regulator' a dita di zinco della famiglia T-box (T-bet) viene indotto da IFN-gamma ed IL-12 imponendo il destino Th1 e attivando la trascrizione di IFNG?",
+    "question": "Quale fattore di trascrizione 'master regulator' della famiglia T-box viene indotto da IFN-gamma e IL-12 imponendo il destino differenziativo Th1 e attivando la trascrizione di IFNG?",
     "options": [
       "T-bet (codificato dal gene TBX21)",
       "GATA-3",
@@ -8162,7 +8162,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "13. Differenziamento Linfociti T Helper: Th1 & Th2",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale fattore di trascrizione master regulator a dita di zinco (GATA-3) è guidato dall'attivazione di STAT6 indotta da IL-4 reprimendo T-bet e indirizzando il fenotipo Th2?",
+    "question": "Quale fattore di trascrizione 'master regulator' a dita di zinco è indotto dall'attivazione di STAT6 mediata da IL-4, reprimendo T-bet e indirizzando il fenotipo Th2?",
     "options": [
       "T-bet",
       "GATA-3",
@@ -8216,7 +8216,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Differenziamento Linfociti T Helper: Th17, Treg & Tfh",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale recettore ormonale nucleare orfano (ROR-gamma-t) funge da master regulator essenziale per il differenziamento dei linfociti Th17 a valle di IL-6, IL-1beta e TGF-beta?",
+    "question": "Quale recettore ormonale nucleare orfano funge da master regulator essenziale per il differenziamento dei linfociti Th17 a valle di IL-6, IL-1beta e TGF-beta?",
     "options": [
       "ROR-gamma-t (RORC nell'uomo)",
       "T-bet",
@@ -8306,7 +8306,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Differenziamento Linfociti T Helper: Th17, Treg & Tfh",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale recettore per chemochine (CXCR5) viene upregolato dai linfociti T helper follicolari (Tfh) guidandone la migrazione verso i follicoli linfoidi in risposta a CXCL13?",
+    "question": "Quale recettore per chemochine viene upregolato dai linfociti T helper follicolari (Tfh) per guidarne la migrazione verso i follicoli linfoidi ricchi di cellule dendritiche follicolari?",
     "options": [
       "CCR7",
       "CXCR5 (recettore per CXCL13)",
@@ -8324,7 +8324,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Differenziamento Linfociti T Helper: Th17, Treg & Tfh",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale citochina pleiotropica secreta dai linfociti Tfh e Th17 (IL-21) agisce su un recettore contenente la catena gamma comune attivando STAT3 e guidando la proliferazione dei centrociti e lo switch plasmacellulare?",
+    "question": "Quale citochina pleiotropica secreta principalmente dai linfociti Tfh agisce su un recettore contenente la catena gamma comune attivando STAT3 e guidando la proliferazione dei centrociti e il differenziamento plasmacellulare?",
     "options": [
       "Interleuchina-2",
       "Interleuchina-4",
@@ -8378,7 +8378,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Differenziamento Linfociti T Helper: Th17, Treg & Tfh",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale citochina rilasciata in grandi quantità dai linfociti Treg media soppressione immunitaria legando un recettore eterodimerico ad attività serina/treonina chinasica (TbetaR-I / TbetaR-II) e fosforilando le proteine Smad2 e Smad3?",
+    "question": "Quale citochina rilasciata in grandi quantità dai linfociti Treg media soppressione immunitaria legando un recettore eterodimerico ad attività serina/treonina chinasica e fosforilando le proteine Smad2 e Smad3?",
     "options": [
       "Interleuchina-10",
       "TGF-beta (Transforming Growth Factor beta)",
@@ -8450,7 +8450,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Differenziamento Linfociti T Helper: Th17, Treg & Tfh",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale citochina pro-infiammatoria sintetizzata dai linfociti Th17 (IL-17A) agisce sui fibroblasti stromali e sulle cellule epiteliali inducendo una potente secrezione di CXCL8 (IL-8) e G-CSF reclutando massivamente neutrofili?",
+    "question": "Quale citochina pro-infiammatoria caratteristica dei linfociti Th17 agisce su fibroblasti stromali e cellule epiteliali inducendo una potente secrezione di CXCL8 (IL-8) e G-CSF per reclutare massivamente neutrofili?",
     "options": [
       "Interleuchina-4",
       "Interleuchina-17A (IL-17A)",
@@ -8468,7 +8468,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "11. Sviluppo Timico & Selezione T",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale regolatore trascrizionale nucleare (AIRE, Autoimmune Regulator) espresso nelle cellule epiteliali timiche midollari (mTEC) induce l'espressione ectopica di migliaia di antigeni tessuto-specifici periferici per la selezione negativa?",
+    "question": "Quale regolatore trascrizionale nucleare espresso nelle cellule epiteliali timiche midollari (mTEC) induce l'espressione ectopica di migliaia di antigeni tessuto-specifici periferici per la selezione negativa?",
     "options": [
       "FoxP3",
       "Fezf2",
@@ -8504,7 +8504,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: Vie di Attivazione",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale sub-componente del complesso molecolare C1 (composto da C1q, C1r e C1s) possiede sei teste globulari connesse a steli collagenici capaci di legarsi ai domini Fc delle IgM e delle IgG complessate con l'antigene?",
+    "question": "Quale sub-componente del complesso molecolare C1 possiede sei teste globulari connesse a steli collagenici capaci di legarsi ai domini Fc delle IgM e delle IgG complessate con l'antigene?",
     "options": [
       "C1q",
       "C1r",
@@ -8558,7 +8558,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: Vie di Attivazione",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale proteasi serinica associata alla lectina legante il mannosio (MASP-2) è la componente catalitica principale della via lectinica deputata alla scissione di C4 e C2 per assemblare la C3 convertasi C4b2a?",
+    "question": "Quale serina proteasi associata alla lectina legante il mannosio (MBL) è la principale componente catalitica della via lectinica deputata alla scissione di C4 e C2 per assemblare la C3 convertasi C4b2a?",
     "options": [
       "MASP-1",
       "Fattore B",
@@ -8648,7 +8648,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: MAC & Complesso Terminale",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale frammento proteico generato dal taglio di C5 rimane ancorato alla superficie cellulare nucleando l'assemblaggio sequenziale del Complesso di Attacco alla Membrana (MAC / C5b-9)?",
+    "question": "Quale frammento proteico generato dalla C5 convertasi rimane associato alla superficie cellulare nucleando l'assemblaggio sequenziale del Complesso di Attacco alla Membrana (MAC)?",
     "options": [
       "C5b",
       "C5a",
@@ -8666,7 +8666,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: MAC & Complesso Terminale",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale componente del complesso terminale (C7) subisce una transizione idrofila-lipofila inserendo le sue anse anfipatiche nel doppio strato lipidico della membrana plasmatica per ancorare il complesso C5b67?",
+    "question": "Quale componente della cascata terminale del complemento subisce una transizione idrofila-lipofila inserendo le sue anse anfipatiche nel doppio strato lipidico per ancorare stabilmente il complesso nascente alla membrana bersaglio?",
     "options": [
       "C6",
       "C7",
@@ -8738,7 +8738,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale proteina di membrana ancorata a glicosilfosfatidilinositolo (GPI) nota come CD55 o DAF (Decay-Accelerating Factor) accelera la dissociazione spontanea delle C3 convertasi proteggendo le cellule del sangue?",
+    "question": "Quale proteina di membrana ancorata a glicosilfosfatidilinositolo (GPI) accelera la dissociazione spontanea delle C3 convertasi classiche e alternative proteggendo le cellule self dalla lisi?",
     "options": [
       "CD59 (Protectina)",
       "CD55 (DAF, Decay-Accelerating Factor)",
@@ -8756,7 +8756,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale regolatore ancorato a GPI (CD59 o Protectina) si inserisce nel complesso terminale C5b-8 impedendo stericamente il legame e la polimerizzazione litica di C9 nella membrana?",
+    "question": "Quale regolatore di membrana ancorato a GPI si lega al complesso terminale C5b-8 impedendo stericamente l'inserimento e la polimerizzazione litica di C9?",
     "options": [
       "CD55",
       "CD46",
@@ -8774,7 +8774,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale serina proteasi plasmatica costitutivamente attiva (Fattore I) degrada proteoliticamente C3b e C4b in frammenti inattivi (iC3b, C3dg, C4d) necessitando obbligatoriamente di cofattori proteici?",
+    "question": "Quale serina proteasi plasmatica degrada proteoliticamente C3b e C4b in frammenti inattivi (iC3b, C3dg, C4d) necessitando obbligatoriamente di cofattori proteici come Fattore H, MCP o C4bp?",
     "options": [
       "Fattore D",
       "C1s",
@@ -8792,7 +8792,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale glicoproteina plasmatica a 20 domini CCP (Fattore H) discrimina le cellule self dell'ospite dai microbi legandosi all'acido sialico e ai glicosaminoglicani solfati autologhi?",
+    "question": "Quale glicoproteina plasmatica a 20 domini CCP discrimina le cellule self dell'ospite dai microbi legandosi all'acido sialico e ai glicosaminoglicani solfatati autologhi per inibire la via alternativa?",
     "options": [
       "Fattore H (CFH)",
       "Properdina",
@@ -8810,7 +8810,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale polimorfismo genetico a singolo nucleotide (Y402H) nel dominio CCP 7 del Fattore H è il più potente fattore di rischio genetico non modificabile per la Degenerazione Maculare Senile (AMD)?",
+    "question": "Quale polimorfismo genetico a singolo nucleotide nel dominio CCP 7 del Fattore H del complemento rappresenta il più potente fattore di rischio genetico per la Degenerazione Maculare Senile (AMD)?",
     "options": [
       "Polimorfismo V158F in CD16a",
       "Sostituzione aminoacidica Tirosina-402-Istidina (Y402H nel gene CFH)",
@@ -8828,7 +8828,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: Anafilatossine & Infiammazione",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale anafilatossina polipeptidica di 74 aminoacidi rilasciata dal clivaggio di C5 è il più potente peptide chemiotattico e spasmogeno della cascata complementare legandosi al recettore C5aR1 (CD88)?",
+    "question": "Quale anafilatossina polipeptidica di 74 aminoacidi è il più potente peptide chemiotattico e spasmogeno della cascata complementare, agendo attraverso il recettore CD88 espresso su neutrofili e mastociti?",
     "options": [
       "C3a",
       "C4a",
@@ -8846,7 +8846,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale recettore del complemento espresso sugli eritrociti umani (CR1 o CD35) lega C3b e C4b opsonizzati negli immunocomplessi circolanti consentendone il trasporto ematico alla milza e al fegato per la clearance macrofagica?",
+    "question": "Quale recettore del complemento espresso sugli eritrociti umani lega C3b e C4b sugli immunocomplessi circolanti consentendone il trasporto ematico verso milza e fegato per la clearance macrofagica?",
     "options": [
       "CR2 (CD21)",
       "CR3 (CD11b/CD18)",
@@ -8864,7 +8864,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale frammento proteico derivato dalla degradazione sequenziale di C4 mediata dal Fattore I (C4d) rimane ancorato covalentemente alla membrana endoteliale e funge da biomarcatore gold-standard istologico per il rigetto mediato da anticorpi (ABMR)?",
+    "question": "Quale frammento inattivo derivato dalla degradazione sequenziale di C4b mediata dal Fattore I rimane ancorato covalentemente all'endotelio vascolare fungendo da biomarcatore istologico gold-standard del rigetto mediato da anticorpi (ABMR)?",
     "options": [
       "Frammento C4d",
       "Frammento C4a",
@@ -8882,7 +8882,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale proteina solubile plasmatica ad alto peso molecolare (C4bp, C4b-Binding Protein) a forma di piovra si lega a C4b fungendo da cofattore per il Fattore I ed accelerando il decadimento della convertasi classica C4b2a?",
+    "question": "Quale proteina solubile plasmatica ad alto peso molecolare con struttura polimerica a piovra si lega a C4b fungendo da cofattore per il Fattore I e accelerando il decadimento della convertasi classica C4b2a?",
     "options": [
       "Fattore H",
       "C4bp (C4b-Binding Protein)",
@@ -8900,7 +8900,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale regolatore ubiquitario integrale transmembrana (CD46 o MCP, Membrane Cofactor Protein) protegge tutti i tessuti nucleati fungendo da cofattore per il taglio di C3b e C4b operato dal Fattore I?",
+    "question": "Quale regolatore ubiquitario transmembrana espresso su tutte le cellule nucleate (ma assente sugli eritrociti) funge da cofattore per il clivaggio di C3b e C4b operato dal Fattore I?",
     "options": [
       "CD55 (DAF)",
       "CD59",
@@ -8918,7 +8918,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: MAC & Complesso Terminale",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale proteina plasmatica solubile lipoproteica (nota anche come Proteina S del complemento o Vitronectina) si lega al complesso C5b-7 in fase fluida impedendone l'inserimento idrofobico nelle membrane cellulari bystander?",
+    "question": "Quale glicoproteina plasmatica adesiva contenente motivi RGD lega il complesso C5b-7 in fase fluida impedendone l'inserimento nelle membrane bystander ed è distinta dalla clusterina?",
     "options": [
       "Properdina",
       "Clusterina",
@@ -8936,7 +8936,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale autoanticorpo patologico circolante (C3 Nephritic Factor o C3NeF) si lega direttamente alla C3 convertasi alternativa (C3bBb) stabilizzandola contro il decadimento mediato dal Fattore H e causando consumo plasmatico massivo di C3?",
+    "question": "Quale autoanticorpo circolante si lega direttamente alla C3 convertasi della via alternativa (C3bBb) stabilizzandola contro il decadimento mediato dal Fattore H e causando ipocomplementemia severa nella glomerulopatia da C3?",
     "options": [
       "C3NeF (C3 Nephritic Factor)",
       "Autoanticorpi anti-C1q",
@@ -8972,7 +8972,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: Anafilatossine & Infiammazione",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale recettore alternativo atipico per C5a (C5aR2 o C5L2) è privo di accoppiamento funzionale con le proteine G e funge primariamente da recettore esca per il sequestro e la degradazione di C5a?",
+    "question": "Quale recettore atipico per l'anafilatossina C5a è privo di accoppiamento funzionale con le proteine G e funge primariamente da recettore esca (decoy) per il sequestro e la modulazione di C5a?",
     "options": [
       "C5aR1 (CD88)",
       "C3aR",
@@ -9062,7 +9062,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale recettore fagocitico leucocitario (CR3 o integrina Mac-1, CD11b/CD18) riconosce con altissima affinità il frammento degradato iC3b sulla superficie microbica mediando la fagocitosi?",
+    "question": "Quale recettore fagocitico leucocitario appartenente alla famiglia delle beta-2 integrine riconosce con altissima affinità il frammento opsonizzante iC3b sulla superficie microbica mediando la fagocitosi?",
     "options": [
       "CR1 (CD35)",
       "CR2 (CD21)",
@@ -9080,7 +9080,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale proteina plasmatica di fase acuta epatica a struttura pentamerica ciclica (Proteina C Reattiva, CRP) si lega alla fosfocolina della parete batterica e attiva direttamente la via classica del complemento reclutando C1q?",
+    "question": "Quale proteina plasmatica di fase acuta prodotta dal fegato a struttura pentamerica ciclica si lega alla fosfocolina della parete batterica e attiva direttamente la via classica del complemento reclutando C1q?",
     "options": [
       "Proteina C Reattiva (CRP)",
       "Laminina",
@@ -9134,7 +9134,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale recettore dell'anafilatossina C3a (C3aR) espresso su basofili, mastociti e cellule muscolari lisce trasduce attraverso proteine G eterotrimeriche inducendo degranulazione istaminica?",
+    "question": "Quale recettore accoppiato a proteine G espresso su basofili, mastociti e muscolatura liscia media la degranulazione istaminica e la broncocostrizione in risposta all'anafilatossina generata dal clivaggio del terzo componente del complemento?",
     "options": [
       "CR1",
       "CR2",
@@ -9152,7 +9152,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale farmaco biologico peptidico ciclico (Pegcetacoplan) lega selettivamente C3 e C3b bloccando sia il clivaggio di C3 che la formazione di tutte le convertasi a monte della cascata?",
+    "question": "Quale farmaco peptidico ciclico PEGilato lega selettivamente C3 e C3b bloccando il clivaggio del complemento a monte della formazione di tutte le convertasi?",
     "options": [
       "Pegcetacoplan (inibitore allosterico sintetico di C3)",
       "Eculizumab",
@@ -9170,7 +9170,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale alterazione molecolare a carico del gene PIGA (localizzato sul cromosoma Xp22.2) provoca l'assenza contemporanea di CD55 e CD59 sulla superficie degli eritrociti nell'Emoglobinuria Parossistica Notturna?",
+    "question": "Quale alterazione molecolare acquisita nelle cellule staminali ematopoietiche provoca l'assenza contemporanea di CD55 e CD59 sugli eritrociti nell'Emoglobinuria Parossistica Notturna (EPN)?",
     "options": [
       "Mutazione della catena pesante delle immunoglobuline",
       "Mutazione somatica inattivante nel gene PIGA che blocca la prima tappa della sintesi del nucleo glicosilfosfatidilinositolo (GPI)",
@@ -9206,10 +9206,10 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale recettore solubile o di membrana del complemento (CR2 o CD21) funge da recettore di ingresso cellulare primario per il virus di Epstein-Barr (EBV) sui linfociti B umani?",
+    "question": "Quale recettore del complemento espresso sui linfociti B maturi (componente del complesso co-recettoriale insieme a CD19 e CD81) funge da porta d'ingresso cellulare per il virus di Epstein-Barr (EBV)?",
     "options": [
       "CR1 (CD35)",
-      "CR2 (CD21)",
+      "CR3 (CD11b/CD18)",
       "CD19",
       "CR2 (CD21)"
     ],
@@ -9224,7 +9224,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Cellule T della Memoria & Omeostasi",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale sottopopolazione di linfociti T della memoria (TCM o Central Memory T cells) esprime costitutivamente CD62L e CCR7 ricircolando preferenzialmente attraverso le venule ad endotelio alto negli organi linfoidi secondari?",
+    "question": "Quale sottopopolazione di linfociti T della memoria esprime costitutivamente CD62L e CCR7 ricircolando preferenzialmente attraverso le venule ad endotelio alto negli organi linfoidi secondari?",
     "options": [
       "Linfociti T della memoria centrale (TCM)",
       "Linfociti T della memoria effettrice (TEM)",
@@ -9242,7 +9242,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "14. Cellule T della Memoria & Omeostasi",
     "topicCategory": "Linfociti T, Sinapsi & Differenziamento Th",
     "professor": "Galandrini",
-    "question": "Quale marcatore integrinico di superficie (CD103 o alfa-E-beta-7) combinato con l'upregolazione di CD69 e l'assenza di S1PR1 caratterizza i linfociti T della memoria residenti nei tessuti (TRM) nelle barriere mucosali ed epidermiche?",
+    "question": "Quale combinazione di marcatori di superficie (in assenza di S1PR1 e CD62L) promuove l'ancoraggio all'E-caderina epiteliale e la ritenzione tissutale dei linfociti T della memoria residenti (TRM) nelle mucose e nell'epidermide?",
     "options": [
       "CD62L",
       "Integrina alfa-E / beta-7 (CD103) e CD69",
@@ -9296,7 +9296,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale classe di farmaci biologici ricombinanti o inibitori recettoriali a piccole molecole orali (come Avacopan) blocca selettivamente il recettore C5aR1 (CD88) senza interferire con la formazione del complesso litico MAC C5b-9?",
+    "question": "Quale piccola molecola orale approvata per le vasculiti ANCA-associate blocca selettivamente il recettore dell'anafilatossina C5a (CD88) senza interferire con la formazione del complesso litico MAC C5b-9?",
     "options": [
       "Avacopan (antagonista selettivo orale di C5aR1)",
       "Eculizumab",
@@ -9332,7 +9332,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "15. Sistema del Complemento: Anafilatossine & Infiammazione",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale enzima idrolitico metallo-dipendente plasmatico (Carboxipeptidasi N o CPN) inattiva prontamente in circolo le anafilatossine C3a, C4a e C5a rimuovendo il residuo basico di arginina C-terminale?",
+    "question": "Quale enzima metalloproteasico plasmatico inattiva rapidamente in circolo le anafilatossine C3a, C4a e C5a rimuovendone il residuo basico di arginina C-terminale?",
     "options": [
       "Fattore I",
       "Trombina",
@@ -9368,7 +9368,7 @@ export const ALL_EXAM_QUESTIONS: ExamQuestion[] = [
     "lessonTitle": "16. Regolazione del Complemento & Immunopatologia",
     "topicCategory": "Sistema del Complemento",
     "professor": "Morrone",
-    "question": "Quale proteina solubile citoplasmatica e plasmatica (Clusterina o Apolipoproteina J) agisce come chaperon extracellulare complessandosi a C5b-7 e impedendo la formazione aspecifica di complessi litici solubili?",
+    "question": "Quale proteina plasmatica solubile con funzione di chaperon extracellulare (eterodimero alfa/beta legante lipidi) si complessa al precursore C5b-7 in fase fluida impedendo la formazione aspecifica del complesso litico sulle cellule bystander?",
     "options": [
       "Clusterina (Apolipoproteina J / SP-40,40)",
       "Properdina",

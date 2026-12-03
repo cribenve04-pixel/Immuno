@@ -981,5 +981,221 @@ html:not([data-theme="slate"]):not([data-theme="night"]):not([data-theme="sepia"
   border-color: #dfcdb5 !important;
 }
 
+/* ==========================================================================
+   BIO-CIRCUIT BOARD INTERACTIVE ATLAS (SVG SIGNAL FLOW & THEME GRID)
+   ========================================================================== */
+.bio-circuit-board {
+  background-color: #f8fafc;
+  background-image:
+    radial-gradient(circle, rgba(148, 163, 184, 0.38) 1px, transparent 1px),
+    linear-gradient(to right, rgba(226, 232, 240, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(226, 232, 240, 0.55) 1px, transparent 1px);
+  background-size: 24px 24px, 120px 120px, 120px 120px;
+}
+
+[data-theme="slate"] .bio-circuit-board,
+[data-theme="night"] .bio-circuit-board,
+.dark .bio-circuit-board {
+  background-color: #0b1120 !important;
+  background-image:
+    radial-gradient(circle, rgba(100, 116, 139, 0.28) 1px, transparent 1px),
+    linear-gradient(to right, rgba(30, 41, 59, 0.55) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(30, 41, 59, 0.55) 1px, transparent 1px) !important;
+}
+
+[data-theme="sepia"] .bio-circuit-board {
+  background-color: #f7f0e2 !important;
+  background-image:
+    radial-gradient(circle, rgba(161, 136, 102, 0.34) 1px, transparent 1px),
+    linear-gradient(to right, rgba(216, 195, 165, 0.5) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(216, 195, 165, 0.5) 1px, transparent 1px) !important;
+}
+
+@keyframes bioCircuitFlow {
+  from {
+    stroke-dashoffset: 44;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes bioCircuitFault {
+  0%, 100% {
+    opacity: 0.95;
+  }
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.bio-circuit-trace-flow {
+  animation: bioCircuitFlow 1.6s linear infinite;
+}
+
+.bio-circuit-trace-fault {
+  animation: bioCircuitFault 1.1s ease-in-out infinite;
+}
+
+@keyframes bioStepPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 8px 20px -6px rgba(16, 185, 129, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.34), 0 10px 24px -6px rgba(16, 185, 129, 0.38);
+  }
+}
+
+.bio-circuit-step-active {
+  animation: bioStepPulse 2.2s ease-in-out infinite;
+}
+
+.bio-circuit-step-particle {
+  filter: drop-shadow(0 0 3px rgba(16, 185, 129, 0.75));
+}
+
+[data-theme="sepia"] .bio-circuit-zone {
+  background-color: rgba(235, 222, 198, 0.45) !important;
+  border-color: rgba(161, 136, 102, 0.55) !important;
+}
+
+[data-theme="sepia"] .bio-circuit-note {
+  background-color: #fdf8ee !important;
+  border-color: #d4bc96 !important;
+  color: #2c1d11 !important;
+}
+
+[data-theme="slate"] .bio-circuit-zone,
+[data-theme="night"] .bio-circuit-zone {
+  background-color: rgba(15, 23, 42, 0.48) !important;
+}
+
+[data-theme="slate"] .bio-circuit-note,
+[data-theme="night"] .bio-circuit-note {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  color: #f1f5f9 !important;
+}
+
+.bio-recall-chip {
+  transition: transform 120ms ease, background-color 150ms ease;
+}
+
+.bio-recall-chip:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bio-circuit-trace-flow,
+  .bio-circuit-trace-fault,
+  .bio-circuit-step-active {
+    animation: none !important;
+  }
+  .bio-circuit-step-particle {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   MASTER ATLAS ISOLATED A4 PDF PRINT MODE (html[data-print-atlas="true"])
+   Prints ONLY the active Unified Master Board (Immunology or Immunopathology)
+   with numbered step cards, explicit flow arrows, and mnemonic boxes.
+   ========================================================================== */
+@media print {
+  /* Hide everything in #root that is not an ancestor of, the root of, or inside .master-atlas-print-root */
+  html[data-print-atlas="true"] #root *:not(.master-atlas-print-root):not(.master-atlas-print-root *):not(:has(.master-atlas-print-root)) {
+    display: none !important;
+  }
+
+  /* Unwrap modal/split ancestors and atlas containers to full-height static document flow */
+  html[data-print-atlas="true"] #root :has(.master-atlas-print-root),
+  html[data-print-atlas="true"] .master-atlas-dialog,
+  html[data-print-atlas="true"] .master-atlas-print-root,
+  html[data-print-atlas="true"] .master-atlas-scroll-body,
+  html[data-print-atlas="true"] .atlas-zoom-sizer,
+  html[data-print-atlas="true"] .atlas-whiteboard-surface {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    transform: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: #ffffff !important;
+    box-shadow: none !important;
+  }
+
+  /* Restore board header (overrides global header:not(.print-frontispiece-header) hide rule) */
+  html[data-print-atlas="true"] header.atlas-board-header {
+    display: block !important;
+    border: 1pt solid #334155 !important;
+    border-radius: 6pt !important;
+    padding: 10pt 12pt !important;
+    margin-bottom: 14pt !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Hide interactive chrome, buttons, search, live simulators, and inspector drawer inside atlas */
+  html[data-print-atlas="true"] .atlas-no-print {
+    display: none !important;
+  }
+
+  /* Adapt wide whiteboard grids cleanly to A4 portrait print width */
+  html[data-print-atlas="true"] .atlas-whiteboard-surface .grid-cols-12,
+  html[data-print-atlas="true"] .atlas-whiteboard-surface .grid-cols-4,
+  html[data-print-atlas="true"] .atlas-whiteboard-surface .grid-cols-3 {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8pt !important;
+  }
+
+  html[data-print-atlas="true"] .atlas-whiteboard-surface .col-span-7,
+  html[data-print-atlas="true"] .atlas-whiteboard-surface .col-span-5 {
+    grid-column: span 2 / span 2 !important;
+  }
+
+  /* Allow multi-step compartments to flow cleanly across pages while keeping each card & arrow intact */
+  html[data-print-atlas="true"] .atlas-band-section {
+    display: block !important;
+    border: 0.75pt solid #64748b !important;
+    border-radius: 6pt !important;
+    margin-bottom: 12pt !important;
+    break-inside: auto !important;
+    page-break-inside: auto !important;
+  }
+
+  html[data-print-atlas="true"] .atlas-step-card,
+  html[data-print-atlas="true"] .atlas-flow-arrow,
+  html[data-print-atlas="true"] .atlas-mnemonic-box {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  html[data-print-atlas="true"] .atlas-step-card {
+    border: 0.75pt solid #475569 !important;
+    border-radius: 5pt !important;
+    padding: 8pt 10pt !important;
+    margin-bottom: 0 !important;
+  }
+
+  html[data-print-atlas="true"] .atlas-mnemonic-box {
+    border: 1pt solid #334155 !important;
+    border-radius: 5pt !important;
+    padding: 8pt 10pt !important;
+    margin-top: 8pt !important;
+  }
+
+  /* Keep natural left-aligned text in diagram cards & arrows for crisp scannability */
+  html[data-print-atlas="true"] .master-atlas-print-root p {
+    text-align: left !important;
+  }
+}
+
+
 
 

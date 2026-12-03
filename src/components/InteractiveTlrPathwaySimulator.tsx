@@ -291,8 +291,8 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
           {/* SVG Canvas depicting Receptors, Cell Membrane, Cytosol, and Nucleus */}
           <div className="w-full py-2 flex items-center justify-center">
             <svg
-              viewBox="0 0 680 440"
-              className="w-full h-auto max-w-[620px]"
+              viewBox="0 0 680 476"
+              className="w-full h-auto max-w-[650px]"
               aria-label="Diagramma vettoriale comparativo delle vie di segnalazione MyD88 vs TRIF"
             >
               <defs>
@@ -323,9 +323,29 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
                 </filter>
               </defs>
 
+              {/* Top Column Headers placed cleanly in reserved band (y=6..28) */}
+              {(viewMode === 'both' || viewMode === 'myd88') && (
+                <g>
+                  <rect x="28" y="6" width="284" height="22" rx="4" fill="#78350f" fillOpacity="0.55" stroke="#d97706" strokeWidth="1" />
+                  <text x="170" y="21" fill="#fbbf24" fontSize="9.5" fontWeight="bold" textAnchor="middle">
+                    VIA MyD88-DIPENDENTE (TLR4 / 2 / 5 / 7 / 9)
+                  </text>
+                </g>
+              )}
+              {(viewMode === 'both' || viewMode === 'trif') && (
+                <g>
+                  <rect x="368" y="6" width="284" height="22" rx="4" fill="#164e63" fillOpacity="0.55" stroke="#06b6d4" strokeWidth="1" />
+                  <text x="510" y="21" fill="#67e8f9" fontSize="9.5" fontWeight="bold" textAnchor="middle">
+                    VIA TRIF-DIPENDENTE (TLR3 / TLR4 Endosoma)
+                  </text>
+                </g>
+              )}
+
+              {/* Shifted Inner Cell Anatomy + Pathways (+32px Y) so LPS/MD-2 and membranes never collide with headers */}
+              <g transform="translate(0, 32)">
               {/* Vertical Divider between the two pathways (when both are visible) */}
               {viewMode === 'both' && (
-                <line x1="340" y1="20" x2="340" y2="400" stroke="#334155" strokeWidth="1.5" strokeDasharray="4 4" />
+                <line x1="340" y1="6" x2="340" y2="410" stroke="#334155" strokeWidth="1.5" strokeDasharray="4 4" />
               )}
 
               {/* ==============================================================
@@ -334,7 +354,7 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
               {/* Plasma Membrane on Top (Left side and continuing) */}
               <rect x="10" y="65" width="320" height="14" rx="2" fill="url(#cellMemGrad)" stroke="#64748b" strokeWidth="1" />
               <text x="20" y="76" fill="#94a3b8" fontSize="8" fontFamily="monospace">Membrana Plasmatica</text>
-              <text x="20" y="45" fill="#cbd5e1" fontSize="9" fontWeight="bold">Spazio Extracellulare</text>
+              <text x="18" y="34" fill="#cbd5e1" fontSize="9" fontWeight="bold">Spazio Extracellulare</text>
 
               {/* Endosomal Membrane on Right side */}
               <path
@@ -344,9 +364,9 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
                 strokeWidth="8"
                 strokeLinecap="round"
               />
-              <rect x="470" y="70" width="100" height="40" rx="10" fill="#0f2b38" stroke="#155e75" strokeWidth="1" opacity="0.6" />
-              <text x="520" y="93" fill="#38bdf8" fontSize="9" fontWeight="bold" textAnchor="middle">Lume Endosomiale</text>
-              <text x="520" y="104" fill="#94a3b8" fontSize="7" textAnchor="middle">(Acidi Nucleici / dsRNA)</text>
+              <rect x="466" y="74" width="108" height="38" rx="10" fill="#0f2b38" stroke="#155e75" strokeWidth="1" opacity="0.65" />
+              <text x="520" y="96" fill="#38bdf8" fontSize="8.5" fontWeight="bold" textAnchor="middle">Lume Endosomiale</text>
+              <text x="520" y="106" fill="#94a3b8" fontSize="6.8" textAnchor="middle">(Acidi Nucleici / dsRNA)</text>
 
               {/* Cytosol Label */}
               <text x="20" y="105" fill="#64748b" fontSize="9" fontFamily="monospace">CITOSOL CELLULARE</text>
@@ -365,7 +385,7 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
               <ellipse cx="510" cy="355" rx="14" ry="4" fill="#334155" stroke="#64748b" />
               <text x="510" y="347" fill="#64748b" fontSize="7" textAnchor="middle">Poro Nucleare</text>
 
-              <text x="340" y="415" fill="#38bdf8" fontSize="11" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">
+              <text x="340" y="428" fill="#38bdf8" fontSize="10.5" fontWeight="bold" textAnchor="middle" fontFamily="sans-serif">
                 NUCLEO CELLULARE (DNA / Promotori Trascrizionali)
               </text>
 
@@ -374,21 +394,15 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
                   ============================================================== */}
               {(viewMode === 'both' || viewMode === 'myd88') && (
                 <g>
-                  {/* Column Header */}
-                  <rect x="50" y="15" width="240" height="22" rx="4" fill="#78350f" fillOpacity="0.4" stroke="#d97706" strokeWidth="1" />
-                  <text x="170" y="30" fill="#fbbf24" fontSize="10" fontWeight="bold" textAnchor="middle">
-                    VIA MyD88-DIPENDENTE (TLR4/2/5/7/9)
-                  </text>
-
                   {/* LPS Molecule + MD-2 Pocket */}
                   <g filter="url(#glowGold)">
                     {/* LPS ligand */}
                     <path d="M 166 22 L 170 35 L 174 22 Z" fill="#ec4899" stroke="#ffffff" strokeWidth="1" />
                     <circle cx="170" cy="22" r="4" fill="#f43f5e" />
-                    <text x="170" y="16" fill="#fbcfe8" fontSize="7" fontWeight="bold" textAnchor="middle">LPS</text>
+                    <text x="170" y="13" fill="#fbcfe8" fontSize="8" fontWeight="bold" textAnchor="middle">LPS (Endotossina)</text>
                     {/* MD-2 protein */}
-                    <ellipse cx="190" cy="35" rx="8" ry="6" fill="#10b981" stroke="#059669" strokeWidth="1" />
-                    <text x="190" y="38" fill="#ffffff" fontSize="6" fontWeight="bold" textAnchor="middle">MD-2</text>
+                    <ellipse cx="198" cy="35" rx="12" ry="7" fill="#10b981" stroke="#059669" strokeWidth="1" />
+                    <text x="198" y="38" fill="#ffffff" fontSize="6.5" fontWeight="bold" textAnchor="middle">MD-2</text>
                   </g>
 
                   {/* TLR4 Receptor Ectodomain (Horseshoe LRR curves) */}
@@ -575,12 +589,6 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
                   ============================================================== */}
               {(viewMode === 'both' || viewMode === 'trif') && (
                 <g>
-                  {/* Column Header */}
-                  <rect x="390" y="15" width="240" height="22" rx="4" fill="#164e63" fillOpacity="0.4" stroke="#06b6d4" strokeWidth="1" />
-                  <text x="510" y="30" fill="#67e8f9" fontSize="10" fontWeight="bold" textAnchor="middle">
-                    VIA TRIF-DIPENDENTE (TLR3 / TLR4 Endosoma)
-                  </text>
-
                   {/* dsRNA / Ligand inside Endosome */}
                   <g filter="url(#glowCyan)">
                     {/* dsRNA double ladder */}
@@ -718,6 +726,7 @@ export const InteractiveTlrPathwaySimulator: React.FC = () => {
                   )}
                 </g>
               )}
+              </g>
             </svg>
           </div>
 

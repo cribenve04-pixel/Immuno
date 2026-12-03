@@ -130,55 +130,55 @@ export const InteractiveNetosisSimulator: React.FC = () => {
 
         {/* SVG Graphic of Neutrophil Morphology in NETosis */}
         <div className="relative flex items-center justify-center min-h-[220px]">
-          <svg viewBox="0 0 600 220" className="w-full max-h-[220px]">
+          <svg viewBox="0 0 650 230" className="w-full max-h-[235px]">
             {/* Background elements */}
-            <circle cx="200" cy="110" r="85" fill="#1e1b4b" stroke="#6366f1" strokeWidth="2" strokeDasharray={stage === 4 ? "4 3" : "none"} />
+            <circle cx="200" cy="115" r="85" fill="#1e1b4b" stroke="#6366f1" strokeWidth="2" strokeDasharray={stage === 4 ? "4 3" : "none"} />
 
             {/* STAGE 1: Polylobed Nucleus */}
             {stage === 1 && (
               <g>
-                <circle cx="170" cy="90" r="22" fill="#4338ca" />
-                <circle cx="230" cy="95" r="20" fill="#4338ca" />
-                <circle cx="195" cy="135" r="24" fill="#4338ca" />
-                <path d="M 170 90 Q 200 80 230 95 Q 220 120 195 135 Z" fill="#4338ca" />
-                <text x="200" y="115" fill="#e0e7ff" fontSize="10" fontWeight="bold" textAnchor="middle">
+                <circle cx="170" cy="95" r="22" fill="#4338ca" />
+                <circle cx="230" cy="100" r="20" fill="#4338ca" />
+                <circle cx="195" cy="140" r="24" fill="#4338ca" />
+                <path d="M 170 95 Q 200 85 230 100 Q 220 125 195 140 Z" fill="#4338ca" />
+                <text x="200" y="120" fill="#e0e7ff" fontSize="10" fontWeight="bold" textAnchor="middle">
                   Nucleo Trilobato
                 </text>
                 {/* Granules */}
-                <circle cx="150" cy="130" r="5" fill="#f43f5e" />
-                <circle cx="160" cy="70" r="4" fill="#38bdf8" />
-                <circle cx="240" cy="130" r="5" fill="#f43f5e" />
-                <circle cx="225" cy="65" r="4" fill="#38bdf8" />
-                <circle cx="140" cy="100" r="4" fill="#eab308" />
+                <circle cx="150" cy="135" r="5" fill="#f43f5e" />
+                <circle cx="160" cy="75" r="4" fill="#38bdf8" />
+                <circle cx="240" cy="135" r="5" fill="#f43f5e" />
+                <circle cx="225" cy="70" r="4" fill="#38bdf8" />
+                <circle cx="140" cy="105" r="4" fill="#eab308" />
               </g>
             )}
 
             {/* STAGE 2: PAD4 Citrullination & Loss of Lobes */}
             {stage === 2 && (
               <g>
-                <circle cx="200" cy="110" r="55" fill="#6d28d9" stroke="#c084fc" strokeWidth="2" />
-                <text x="200" y="105" fill="#ffffff" fontSize="11" fontWeight="bold" textAnchor="middle">
+                <circle cx="200" cy="115" r="55" fill="#6d28d9" stroke="#c084fc" strokeWidth="2" />
+                <text x="200" y="110" fill="#ffffff" fontSize="11" fontWeight="bold" textAnchor="middle">
                   PAD4 Attivata
                 </text>
-                <text x="200" y="125" fill="#f5d0fe" fontSize="9" fontFamily="monospace" textAnchor="middle">
+                <text x="200" y="130" fill="#f5d0fe" fontSize="9" fontFamily="monospace" textAnchor="middle">
                   Istoni citrullinati (H3Cit)
                 </text>
                 {/* Elastase migrating */}
-                <path d="M 140 100 Q 170 100 185 105" stroke="#f43f5e" strokeWidth="2" strokeDasharray="3 2" fill="none" />
-                <text x="130" y="90" fill="#fda4af" fontSize="9">Elastasi ➔</text>
+                <path d="M 140 105 Q 170 105 185 110" stroke="#f43f5e" strokeWidth="2" strokeDasharray="3 2" fill="none" />
+                <text x="130" y="95" fill="#fda4af" fontSize="9">Elastasi ➔</text>
               </g>
             )}
 
             {/* STAGE 3: Chromatin Decondensation filling cytosol */}
             {stage === 3 && (
               <g>
-                <circle cx="200" cy="110" r="78" fill="#4c1d95" opacity="0.8" />
+                <circle cx="200" cy="115" r="78" fill="#4c1d95" opacity="0.8" />
                 {/* Chromatin web inside */}
-                <path d="M 140 90 Q 200 140 260 90 Q 160 140 210 60 Q 240 130 150 120" stroke="#c084fc" strokeWidth="2.5" fill="none" />
-                <text x="200" y="112" fill="#ffffff" fontSize="11" fontWeight="bold" textAnchor="middle">
+                <path d="M 140 95 Q 200 145 260 95 Q 160 145 210 65 Q 240 135 150 125" stroke="#c084fc" strokeWidth="2.5" fill="none" />
+                <text x="200" y="117" fill="#ffffff" fontSize="11" fontWeight="bold" textAnchor="middle">
                   Gel DNA + Peptidi Litici
                 </text>
-                <text x="200" y="130" fill="#f3e8ff" fontSize="9" fontFamily="monospace" textAnchor="middle">
+                <text x="200" y="135" fill="#f3e8ff" fontSize="9" fontFamily="monospace" textAnchor="middle">
                   MPO + NE legate alla cromatina
                 </text>
               </g>
@@ -188,20 +188,20 @@ export const InteractiveNetosisSimulator: React.FC = () => {
             {stage === 4 && (
               <g>
                 {/* Ruptured cell remnant */}
-                <circle cx="160" cy="110" r="45" fill="#312e81" stroke="#ef4444" strokeWidth="2" strokeDasharray="4 3" />
-                <text x="160" y="114" fill="#fca5a5" fontSize="9" fontWeight="bold" textAnchor="middle">
+                <circle cx="160" cy="115" r="45" fill="#312e81" stroke="#ef4444" strokeWidth="2" strokeDasharray="4 3" />
+                <text x="160" y="119" fill="#fca5a5" fontSize="9" fontWeight="bold" textAnchor="middle">
                   Membrana Lisi
                 </text>
 
                 {/* Spectacular Extruded DNA Web */}
                 <path
-                  d="M 190 80 Q 280 20 370 70 T 520 100 T 580 150 M 190 120 Q 300 160 400 130 T 540 180 M 200 140 Q 260 200 350 170 T 480 140"
+                  d="M 190 85 Q 280 25 370 75 T 520 105 T 600 155 M 190 125 Q 300 165 400 135 T 550 185 M 200 145 Q 260 205 350 175 T 490 145"
                   stroke="#a855f7"
                   strokeWidth="3"
                   fill="none"
                 />
                 <path
-                  d="M 280 40 L 320 160 M 360 60 L 430 180 M 460 80 L 510 170"
+                  d="M 280 45 L 320 165 M 360 65 L 430 185 M 460 85 L 510 175"
                   stroke="#c084fc"
                   strokeWidth="1.5"
                   strokeDasharray="3 2"
@@ -209,24 +209,24 @@ export const InteractiveNetosisSimulator: React.FC = () => {
                 />
 
                 {/* Histone beads on DNA string */}
-                <circle cx="320" cy="45" r="4" fill="#38bdf8" />
-                <circle cx="430" cy="115" r="4" fill="#38bdf8" />
-                <circle cx="480" cy="150" r="4" fill="#38bdf8" />
+                <circle cx="320" cy="50" r="4" fill="#38bdf8" />
+                <circle cx="430" cy="120" r="4" fill="#38bdf8" />
+                <circle cx="480" cy="155" r="4" fill="#38bdf8" />
 
                 {/* Trapped Microbes */}
-                <g transform="translate(350, 65)">
-                  <ellipse cx="15" cy="10" rx="14" ry="7" fill="#854d0e" stroke="#eab308" />
-                  <text x="15" y="12" fill="#fef08a" fontSize="7" textAnchor="middle">Batterio</text>
+                <g transform="translate(350, 70)">
+                  <ellipse cx="18" cy="10" rx="16" ry="7.5" fill="#854d0e" stroke="#eab308" />
+                  <text x="18" y="13" fill="#fef08a" fontSize="7.5" textAnchor="middle">Batterio</text>
                 </g>
-                <g transform="translate(450, 125)">
-                  <ellipse cx="15" cy="10" rx="14" ry="7" fill="#854d0e" stroke="#eab308" />
-                  <text x="15" y="12" fill="#fef08a" fontSize="7" textAnchor="middle">Batterio</text>
+                <g transform="translate(450, 130)">
+                  <ellipse cx="18" cy="10" rx="16" ry="7.5" fill="#854d0e" stroke="#eab308" />
+                  <text x="18" y="13" fill="#fef08a" fontSize="7.5" textAnchor="middle">Batterio</text>
                 </g>
 
-                <text x="430" y="30" fill="#d8b4fe" fontSize="12" fontWeight="bold">
+                <text x="480" y="28" fill="#d8b4fe" fontSize="11.5" fontWeight="bold" textAnchor="middle">
                   TRAPPOLE EXTRACELLULARI (NETs)
                 </text>
-                <text x="430" y="46" fill="#a5b4fc" fontSize="9" fontFamily="monospace">
+                <text x="480" y="44" fill="#a5b4fc" fontSize="9" fontFamily="monospace" textAnchor="middle">
                   Filamenti DNA + Istoni + MPO + LL-37
                 </text>
               </g>

@@ -69,6 +69,7 @@ import { StandardLectureHeader } from './components/StandardLectureHeader';
 import { SplitLectureColumn } from './components/SplitLectureColumn';
 import { InteractiveQuizEngine } from './components/InteractiveQuizEngine';
 import { ProcessDiagramsModal } from './components/ProcessDiagramsModal';
+import { InteractiveImmunologyCircuitMap } from './components/InteractiveImmunologyCircuitMap';
 import { UnifiedSearchAndResourceHub, HubTab } from './components/UnifiedSearchAndResourceHub';
 import {
   ReaderSettingsModal,
@@ -92,7 +93,8 @@ import {
   Columns2,
   Link2,
   Unlink,
-  Loader2
+  Loader2,
+  Cpu
 } from 'lucide-react';
 
 function AppContent() {
@@ -113,6 +115,12 @@ function AppContent() {
   const [isReaderSettingsOpen, setIsReaderSettingsOpen] = useState<boolean>(false);
   const [isQuizOpen, setIsQuizOpen] = useState<boolean>(false);
   const [isDiagramsOpen, setIsDiagramsOpen] = useState<boolean>(false);
+  const [isCircuitAtlasOpen, setIsCircuitAtlasOpen] = useState<boolean>(false);
+  const [isSplitCircuitActive, setIsSplitCircuitActive] = useState<boolean>(false);
+  const [circuitInitialFocus, setCircuitInitialFocus] = useState<{
+    chapterId?: number;
+    pathwayId?: string;
+  }>({});
   const [isHubOpen, setIsHubOpen] = useState<boolean>(false);
   const [hubTab, setHubTab] = useState<HubTab>('search');
 
@@ -129,6 +137,7 @@ function AppContent() {
   });
   const activeSectionIdRef = useRef<string>(activeSectionId);
   const [navigationTargetSection, setNavigationTargetSection] = useState<string | undefined>(undefined);
+  const [secondaryTargetSection, setSecondaryTargetSection] = useState<string | undefined>(undefined);
   const [isPrintingFullBook, setIsPrintingFullBook] = useState<boolean>(false);
 
   const handlePrintFullBook = () => {
@@ -221,6 +230,7 @@ function AppContent() {
     setIsHubOpen(false);
     setIsQuizOpen(false);
     setIsDiagramsOpen(false);
+    setIsCircuitAtlasOpen(false);
 
     if (sectionId) {
       setActiveSectionId(sectionId);
@@ -243,6 +253,40 @@ function AppContent() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
+  };
+
+  // Coordinated navigation from the Bio-Circuit Board Atlas (updates Column B when Split-Screen is active)
+  const handleNavigateFromCircuit = (
+    lessonNum: number,
+    sectionId: string,
+    openInSplit = false
+  ) => {
+    if (openInSplit || isSplitMode) {
+      setIsCircuitAtlasOpen(false);
+      setIsSplitMode(true);
+      setIsSplitCircuitActive(true);
+      setSecondaryChapterNum(lessonNum);
+      setSecondaryTargetSection(sectionId);
+      setTimeout(() => {
+        const splitColB = document.getElementById('split-col-b-container');
+        const targetEl = splitColB
+          ? splitColB.querySelector<HTMLElement>(`#${CSS.escape(sectionId)}`)
+          : document.getElementById(sectionId);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 140);
+      return;
+    }
+
+    handleNavigateToLesson(lessonNum, sectionId);
+  };
+
+  const handleOpenSplitWithCircuit = (chapterId?: number, pathwayId?: string) => {
+    setCircuitInitialFocus({ chapterId, pathwayId });
+    setIsCircuitAtlasOpen(false);
+    setIsSplitMode(true);
+    setIsSplitCircuitActive(true);
   };
 
   // Keyboard shortcut: Ctrl+K / Cmd+K opens the unified search hub
@@ -443,77 +487,78 @@ function AppContent() {
   const activeSectionObj = currentLessonSections.find((s) => s.id === activeSectionId);
   const activeParagraphTitle = activeSectionObj ? activeSectionObj.title : undefined;
 
-  const renderLessonContent = (chapterNum: number) => {
+  const renderLessonContent = (chapterNum: number, explicitTargetSection?: string) => {
     const isSerifMode = fontFamily === 'serif';
     const fontSizeMode: 'normal' | 'large' = fontSizeLevel > 110 ? 'large' : 'normal';
+    const activeTargetSection = explicitTargetSection ?? navigationTargetSection;
 
     // Capitolo I: [1, 3, 4, 5, 21]
     if ([1, 3, 4, 5, 21].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-1-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-1-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter1MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo II: [6, 7, 8, 9, 10, 11]
     if ([6, 7, 8, 9, 10, 11].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-2-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-2-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter2MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo III: [2, 12, 13, 14, 19, 20]
     if ([2, 12, 13, 14, 19, 20].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-3-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-3-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter3MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo IV: [15, 16, 17, 18]
     if ([15, 16, 17, 18].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-4-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-4-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter4MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo V: [22, 23, 24, 25]
     if ([22, 23, 24, 25].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-5-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-5-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter5MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo VI: [26, 27, 28]
     if ([26, 27, 28].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-6-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-6-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter6MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo VII: [29, 30, 31]
     if ([29, 30, 31].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-7-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-7-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter7MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo VIII: [32, 33]
     if ([32, 33].includes(chapterNum)) {
-      const targetAnchor = (navigationTargetSection && navigationTargetSection.startsWith('sec-8-'))
-        ? navigationTargetSection
+      const targetAnchor = (activeTargetSection && activeTargetSection.startsWith('sec-8-'))
+        ? activeTargetSection
         : undefined;
       return <Chapter8MasterView isSerif={isSerifMode} fontSize={fontSizeMode} initialSection={targetAnchor} />;
     }
 
     // Capitolo 0: Fondamenti del Sistema Immunitario, Ontogenesi Ematopoietica e Architettura degli Organi Linfoidi
-    const targetAnchor0 = (navigationTargetSection && navigationTargetSection.startsWith('sec-0-'))
-      ? navigationTargetSection
+    const targetAnchor0 = (activeTargetSection && activeTargetSection.startsWith('sec-0-'))
+      ? activeTargetSection
       : undefined;
     return (
       <Chapter0MasterView 
@@ -545,6 +590,10 @@ function AppContent() {
         onOpenReaderSettings={() => setIsReaderSettingsOpen(true)}
         onOpenQuiz={() => setIsQuizOpen(true)}
         onOpenDiagrams={() => setIsDiagramsOpen(true)}
+        onOpenCircuitAtlas={() => {
+          setCircuitInitialFocus({});
+          setIsCircuitAtlasOpen(true);
+        }}
         isSplitMode={isSplitMode}
         onToggleSplitMode={() => setIsSplitMode((prev) => !prev)}
         pageZoom={pageZoom}
@@ -743,42 +792,66 @@ function AppContent() {
 
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
-                  onClick={() => setIsSplitSync((prev) => !prev)}
-                  title={isSplitSync ? "Scorrimento sincronizzato" : "Scorrimento 100% indipendente"}
-                  className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border transition-all cursor-pointer ${
-                    isSplitSync
-                      ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
-                      : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+                  onClick={() => setIsSplitCircuitActive((prev) => !prev)}
+                  title={
+                    isSplitCircuitActive
+                      ? 'Torna al confronto di due lezioni testuali'
+                      : 'Mostra Atlante Bio-Circuit Board in Colonna A coordinato col Manuale in Colonna B'
+                  }
+                  className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border transition-all cursor-pointer whitespace-nowrap ${
+                    isSplitCircuitActive
+                      ? 'bg-purple-600 text-white border-purple-600'
+                      : 'bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border-purple-300 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/40'
                   }`}
                 >
-                  {isSplitSync ? (
-                    <>
-                      <Link2 className="w-3 h-3 text-amber-600" />
-                      <span className="hidden sm:inline">Sincronizzati</span>
-                    </>
-                  ) : (
-                    <>
-                      <Unlink className="w-3 h-3 text-blue-600" />
-                      <span className="hidden sm:inline">Indipendenti</span>
-                    </>
-                  )}
+                  <Cpu className="w-3.5 h-3.5 shrink-0" />
+                  <span>{isSplitCircuitActive ? 'Circuito in Col. A' : 'Atlante Circuiti'}</span>
                 </button>
+
+                {!isSplitCircuitActive && (
+                  <>
+                    <button
+                      onClick={() => setIsSplitSync((prev) => !prev)}
+                      title={isSplitSync ? "Scorrimento sincronizzato" : "Scorrimento 100% indipendente"}
+                      className={`flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded border transition-all cursor-pointer ${
+                        isSplitSync
+                          ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-700'
+                          : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-750'
+                      }`}
+                    >
+                      {isSplitSync ? (
+                        <>
+                          <Link2 className="w-3 h-3 text-amber-600" />
+                          <span className="hidden sm:inline">Sincronizzati</span>
+                        </>
+                      ) : (
+                        <>
+                          <Unlink className="w-3 h-3 text-blue-600" />
+                          <span className="hidden sm:inline">Indipendenti</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      onClick={() => {
+                        const temp = currentChapterNum;
+                        setCurrentChapterNum(secondaryChapterNum);
+                        setSecondaryChapterNum(temp);
+                      }}
+                      title="Inverti Sezione A con Sezione B"
+                      className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded transition-colors cursor-pointer"
+                    >
+                      <ArrowLeftRight className="w-3 h-3 text-blue-600" />
+                      <span>Inverti</span>
+                    </button>
+                  </>
+                )}
 
                 <button
                   onClick={() => {
-                    const temp = currentChapterNum;
-                    setCurrentChapterNum(secondaryChapterNum);
-                    setSecondaryChapterNum(temp);
+                    setIsSplitMode(false);
+                    setIsSplitCircuitActive(false);
                   }}
-                  title="Inverti Sezione A con Sezione B"
-                  className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded transition-colors cursor-pointer"
-                >
-                  <ArrowLeftRight className="w-3 h-3 text-blue-600" />
-                  <span>Inverti</span>
-                </button>
-
-                <button
-                  onClick={() => setIsSplitMode(false)}
                   title="Chiudi vista affiancata"
                   className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-300 dark:border-slate-700 hover:border-rose-300 rounded transition-colors cursor-pointer"
                 >
@@ -788,49 +861,73 @@ function AppContent() {
               </div>
             </div>
 
-            <div className="w-full flex-1 grid grid-cols-2 gap-0 items-stretch overflow-hidden">
-              <SplitLectureColumn
-                columnId="A"
-                lessonMeta={currentLessonMeta}
-                allLessons={ALL_33_LESSONS}
-                onSelectLesson={(num) => setCurrentChapterNum(num)}
-                renderContent={() => renderLessonContent(currentChapterNum)}
-                onOpenQuiz={() => setIsQuizOpen(true)}
-                onOpenDiagrams={() => setIsDiagramsOpen(true)}
-                colorTheme="blue"
-                containerHeightClass={
-                  isFullscreen
-                    ? 'h-[calc(100vh-80px)]'
-                    : 'h-[calc(100vh-108px)]'
-                }
-                isSyncActive={isSplitSync}
-                onScrollBroadcast={(pct) => {
-                  if (isSplitSync) setSplitScrollSyncPct(pct);
-                }}
-                externalScrollPct={isSplitSync ? splitScrollSyncPct : null}
-                className="border-r border-slate-200 dark:border-slate-800"
-              />
+            <div className="w-full flex-1 grid grid-cols-1 lg:grid-cols-2 gap-0 items-stretch overflow-hidden">
+              {isSplitCircuitActive ? (
+                <div
+                  className={`${
+                    isFullscreen ? 'h-[calc(100vh-80px)]' : 'h-[calc(100vh-108px)]'
+                  } border-r border-slate-200 dark:border-slate-800 overflow-hidden`}
+                >
+                  <InteractiveImmunologyCircuitMap
+                    mode="embedded"
+                    isOpen={true}
+                    isSplitModeActive={true}
+                    initialChapterId={circuitInitialFocus.chapterId}
+                    initialPathwayId={circuitInitialFocus.pathwayId}
+                    onNavigateToManual={(lessonNum, sectionId) =>
+                      handleNavigateFromCircuit(lessonNum, sectionId, true)
+                    }
+                  />
+                </div>
+              ) : (
+                <SplitLectureColumn
+                  columnId="A"
+                  lessonMeta={currentLessonMeta}
+                  allLessons={ALL_33_LESSONS}
+                  onSelectLesson={(num) => setCurrentChapterNum(num)}
+                  renderContent={() => renderLessonContent(currentChapterNum)}
+                  onOpenQuiz={() => setIsQuizOpen(true)}
+                  onOpenDiagrams={() => setIsCircuitAtlasOpen(true)}
+                  colorTheme="blue"
+                  containerHeightClass={
+                    isFullscreen
+                      ? 'h-[calc(100vh-80px)]'
+                      : 'h-[calc(100vh-108px)]'
+                  }
+                  isSyncActive={isSplitSync}
+                  onScrollBroadcast={(pct) => {
+                    if (isSplitSync) setSplitScrollSyncPct(pct);
+                  }}
+                  externalScrollPct={isSplitSync ? splitScrollSyncPct : null}
+                  className="border-r border-slate-200 dark:border-slate-800"
+                />
+              )}
 
-              <SplitLectureColumn
-                columnId="B"
-                lessonMeta={secondaryLessonMeta}
-                allLessons={ALL_33_LESSONS}
-                onSelectLesson={(num) => setSecondaryChapterNum(num)}
-                renderContent={() => renderLessonContent(secondaryChapterNum)}
-                onOpenQuiz={() => setIsQuizOpen(true)}
-                onOpenDiagrams={() => setIsDiagramsOpen(true)}
-                colorTheme="indigo"
-                containerHeightClass={
-                  isFullscreen
-                    ? 'h-[calc(100vh-80px)]'
-                    : 'h-[calc(100vh-108px)]'
-                }
-                isSyncActive={isSplitSync}
-                onScrollBroadcast={(pct) => {
-                  if (isSplitSync) setSplitScrollSyncPct(pct);
-                }}
-                externalScrollPct={isSplitSync ? splitScrollSyncPct : null}
-              />
+              <div id="split-col-b-container" className="min-w-0 overflow-hidden">
+                <SplitLectureColumn
+                  columnId="B"
+                  lessonMeta={secondaryLessonMeta}
+                  allLessons={ALL_33_LESSONS}
+                  onSelectLesson={(num) => {
+                    setSecondaryChapterNum(num);
+                    setSecondaryTargetSection(undefined);
+                  }}
+                  renderContent={() => renderLessonContent(secondaryChapterNum, secondaryTargetSection)}
+                  onOpenQuiz={() => setIsQuizOpen(true)}
+                  onOpenDiagrams={() => setIsCircuitAtlasOpen(true)}
+                  colorTheme="indigo"
+                  containerHeightClass={
+                    isFullscreen
+                      ? 'h-[calc(100vh-80px)]'
+                      : 'h-[calc(100vh-108px)]'
+                  }
+                  isSyncActive={isSplitSync && !isSplitCircuitActive}
+                  onScrollBroadcast={(pct) => {
+                    if (isSplitSync && !isSplitCircuitActive) setSplitScrollSyncPct(pct);
+                  }}
+                  externalScrollPct={isSplitSync && !isSplitCircuitActive ? splitScrollSyncPct : null}
+                />
+              </div>
             </div>
           </div>
         )}
@@ -855,6 +952,17 @@ function AppContent() {
         isOpen={isDiagramsOpen}
         onClose={() => setIsDiagramsOpen(false)}
         onNavigateToLesson={(num, secId) => handleNavigateToLesson(num, secId)}
+      />
+
+      <InteractiveImmunologyCircuitMap
+        mode="modal"
+        isOpen={isCircuitAtlasOpen}
+        onClose={() => setIsCircuitAtlasOpen(false)}
+        isSplitModeActive={isSplitMode}
+        initialChapterId={circuitInitialFocus.chapterId}
+        initialPathwayId={circuitInitialFocus.pathwayId}
+        onNavigateToManual={handleNavigateFromCircuit}
+        onRequestSplitWithCircuit={handleOpenSplitWithCircuit}
       />
 
       <ReaderSettingsModal

@@ -113,10 +113,10 @@ export const InteractiveExtravasationSimulator: React.FC = () => {
         </div>
 
         {/* SVG Extravasation Stage */}
-        <div className="w-full overflow-x-auto py-2">
-          <svg viewBox="0 0 800 240" className="w-full h-auto min-w-[700px]">
+        <div className="w-full py-2">
+          <svg viewBox="0 0 820 256" className="w-full h-auto">
             {/* Background Blood Flow Gradient */}
-            <rect x="0" y="0" width="800" height="150" fill="url(#bloodGrad)" opacity="0.35" />
+            <rect x="0" y="0" width="820" height="156" fill="url(#bloodGrad)" opacity="0.35" />
 
             <defs>
               <linearGradient id="bloodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -131,20 +131,20 @@ export const InteractiveExtravasationSimulator: React.FC = () => {
 
             {/* Endothelial Layer */}
             <g id="endothelium">
-              {[0, 160, 320, 480, 640].map((x, i) => (
+              {[0, 164, 328, 492, 656].map((x, i) => (
                 <g key={i}>
                   <rect
                     x={x + 2}
-                    y="150"
-                    width="156"
-                    height="34"
+                    y="156"
+                    width="160"
+                    height="36"
                     rx="4"
                     fill="#334155"
                     stroke="#475569"
                     strokeWidth="1.5"
                   />
-                  <ellipse cx={x + 80} cy="167" rx="20" ry="6" fill="#1e293b" />
-                  <text x={x + 80} y="170" fill="#94a3b8" fontSize="9" textAnchor="middle" fontFamily="sans-serif">
+                  <ellipse cx={x + 82} cy="174" rx="22" ry="6" fill="#1e293b" />
+                  <text x={x + 82} y="177" fill="#cbd5e1" fontSize="9.5" textAnchor="middle" fontFamily="sans-serif">
                     Endotelio {i + 1}
                   </text>
                 </g>
@@ -152,76 +152,81 @@ export const InteractiveExtravasationSimulator: React.FC = () => {
             </g>
 
             {/* Sub-endothelial Tissue Layer (Inflamed site) */}
-            <rect x="0" y="184" width="800" height="56" fill="#1e293b" />
-            <text x="400" y="215" fill="#f87171" fontSize="11" textAnchor="middle" fontFamily="sans-serif" fontWeight="bold">
+            <rect x="0" y="192" width="820" height="64" fill="#1e293b" />
+            <text x="410" y="238" fill="#fca5a5" fontSize="11.5" textAnchor="middle" fontFamily="sans-serif" fontWeight="bold">
               Interstizio Tissutale Infiammato (TNF-α, IL-1, CXCL8, danno patogeno)
             </text>
 
             {/* STEP 1: Rolling Leucocyte */}
             <g
-              className={`cursor-pointer transition-all duration-300 ${activeStep === 1 ? 'opacity-100' : 'opacity-40 hover:opacity-80'}`}
+              className={`cursor-pointer transition-all duration-300 ${activeStep === 1 ? 'opacity-100' : 'opacity-45 hover:opacity-85'}`}
               onClick={() => setActiveStep(1)}
             >
-              <circle cx="100" cy="90" r="32" fill="url(#leukocyteGrad)" stroke="#93c5fd" strokeWidth="2" />
-              <text x="100" y="88" fill="#ffffff" fontSize="10" textAnchor="middle" fontWeight="bold">Leucocita</text>
-              <text x="100" y="101" fill="#cbd5e1" fontSize="8" textAnchor="middle">Rolling</text>
+              <circle cx="96" cy="78" r="32" fill="url(#leukocyteGrad)" stroke="#93c5fd" strokeWidth="2" />
+              <text x="96" y="76" fill="#ffffff" fontSize="10.5" textAnchor="middle" fontWeight="bold">Leucocita</text>
+              <text x="96" y="89" fill="#e2e8f0" fontSize="8.5" textAnchor="middle">1. Rolling</text>
 
               {/* Selectin and sLeX interaction */}
-              <line x1="100" y1="122" x2="100" y2="150" stroke="#f59e0b" strokeWidth="3" strokeDasharray="3 3" />
-              <circle cx="100" cy="136" r="4" fill="#fbbf24" />
-              <text x="100" y="145" fill="#fef08a" fontSize="7" textAnchor="middle">sLeX - Selectina</text>
+              <line x1="96" y1="110" x2="96" y2="156" stroke="#f59e0b" strokeWidth="3" strokeDasharray="3 3" />
+              <circle cx="96" cy="128" r="4" fill="#fbbf24" />
+              <rect x="44" y="135" width="104" height="16" rx="4" fill="#0f172a" fillOpacity="0.88" stroke="#f59e0b" strokeWidth="0.8" />
+              <text x="96" y="146" fill="#fef08a" fontSize="8" fontWeight="bold" textAnchor="middle">sLeX – Selectina</text>
             </g>
 
             {/* STEP 2: Chemokine Activation */}
             <g
-              className={`cursor-pointer transition-all duration-300 ${activeStep === 2 ? 'opacity-100' : 'opacity-40 hover:opacity-80'}`}
+              className={`cursor-pointer transition-all duration-300 ${activeStep === 2 ? 'opacity-100' : 'opacity-45 hover:opacity-85'}`}
               onClick={() => setActiveStep(2)}
             >
-              <circle cx="300" cy="100" r="32" fill="url(#leukocyteGrad)" stroke="#38bdf8" strokeWidth="2" />
-              <text x="300" y="98" fill="#ffffff" fontSize="10" textAnchor="middle" fontWeight="bold">Leucocita</text>
-              <text x="300" y="111" fill="#7dd3fc" fontSize="8" textAnchor="middle">Attivazione</text>
+              <circle cx="288" cy="84" r="32" fill="url(#leukocyteGrad)" stroke="#38bdf8" strokeWidth="2" />
+              <text x="288" y="82" fill="#ffffff" fontSize="10.5" textAnchor="middle" fontWeight="bold">Leucocita</text>
+              <text x="288" y="95" fill="#bae6fd" fontSize="8.5" textAnchor="middle">2. Attivazione</text>
 
               {/* Chemokine gradient sparks */}
-              <circle cx="285" cy="144" r="5" fill="#38bdf8" />
-              <circle cx="315" cy="146" r="4" fill="#38bdf8" />
-              <text x="300" y="145" fill="#bae6fd" fontSize="7" textAnchor="middle">CXCL8 (GPCR)</text>
+              <circle cx="268" cy="128" r="4.5" fill="#38bdf8" />
+              <circle cx="308" cy="130" r="4" fill="#38bdf8" />
+              <rect x="234" y="135" width="108" height="16" rx="4" fill="#0f172a" fillOpacity="0.88" stroke="#38bdf8" strokeWidth="0.8" />
+              <text x="288" y="146" fill="#bae6fd" fontSize="8" fontWeight="bold" textAnchor="middle">CXCL8 (GPCR)</text>
             </g>
 
             {/* STEP 3: Stable Adhesion */}
             <g
-              className={`cursor-pointer transition-all duration-300 ${activeStep === 3 ? 'opacity-100' : 'opacity-40 hover:opacity-80'}`}
+              className={`cursor-pointer transition-all duration-300 ${activeStep === 3 ? 'opacity-100' : 'opacity-45 hover:opacity-85'}`}
               onClick={() => setActiveStep(3)}
             >
               {/* Flattened Leucocyte */}
-              <ellipse cx="500" cy="122" rx="36" ry="24" fill="url(#leukocyteGrad)" stroke="#10b981" strokeWidth="2.5" />
-              <text x="500" y="120" fill="#ffffff" fontSize="10" textAnchor="middle" fontWeight="bold">Arresto Leucocita</text>
-              <text x="500" y="132" fill="#a7f3d0" fontSize="8" textAnchor="middle">Adesione Stabile</text>
+              <ellipse cx="486" cy="100" rx="42" ry="25" fill="url(#leukocyteGrad)" stroke="#10b981" strokeWidth="2.5" />
+              <text x="486" y="97" fill="#ffffff" fontSize="10" textAnchor="middle" fontWeight="bold">3. Arresto</text>
+              <text x="486" y="110" fill="#a7f3d0" fontSize="8.5" textAnchor="middle">Adesione Stabile</text>
 
               {/* High-affinity integrin bonds */}
-              <rect x="480" y="146" width="10" height="6" fill="#10b981" />
-              <rect x="510" y="146" width="10" height="6" fill="#10b981" />
-              <text x="500" y="146" fill="#34d399" fontSize="7" textAnchor="middle">LFA-1 + ICAM-1</text>
+              <rect x="464" y="125" width="9" height="10" rx="1.5" fill="#10b981" />
+              <rect x="499" y="125" width="9" height="10" rx="1.5" fill="#10b981" />
+              <rect x="430" y="135" width="112" height="16" rx="4" fill="#0f172a" fillOpacity="0.88" stroke="#10b981" strokeWidth="0.8" />
+              <text x="486" y="146" fill="#6ee7b7" fontSize="8" fontWeight="bold" textAnchor="middle">LFA-1 + ICAM-1</text>
             </g>
 
             {/* STEP 4: Diapedesis / Transmigration */}
             <g
-              className={`cursor-pointer transition-all duration-300 ${activeStep === 4 ? 'opacity-100' : 'opacity-40 hover:opacity-80'}`}
+              className={`cursor-pointer transition-all duration-300 ${activeStep === 4 ? 'opacity-100' : 'opacity-45 hover:opacity-85'}`}
               onClick={() => setActiveStep(4)}
             >
               {/* Squeezing Leucocyte between Endothelial Cells 4 and 5 */}
               <path
-                d="M 640 120 Q 645 150 638 180 Q 632 200 645 210 Q 655 200 650 180 Q 645 150 655 120 Z"
+                d="M 650 116 Q 655 150 648 184 Q 642 204 656 216 Q 668 204 662 184 Q 657 150 666 116 Z"
                 fill="url(#leukocyteGrad)"
                 stroke="#ec4899"
                 strokeWidth="2"
               />
-              <circle cx="645" cy="190" r="16" fill="url(#leukocyteGrad)" opacity="0.8" />
-              <text x="645" y="112" fill="#ffffff" fontSize="9" textAnchor="middle" fontWeight="bold">Diapedesi</text>
-              <text x="645" y="193" fill="#fbcfe8" fontSize="8" textAnchor="middle">PECAM-1</text>
+              <circle cx="656" cy="196" r="15" fill="url(#leukocyteGrad)" opacity="0.85" />
+              <rect x="604" y="92" width="104" height="18" rx="4" fill="#0f172a" fillOpacity="0.88" stroke="#ec4899" strokeWidth="0.8" />
+              <text x="656" y="104" fill="#ffffff" fontSize="9" textAnchor="middle" fontWeight="bold">4. Diapedesi</text>
+              <rect x="614" y="198" width="84" height="15" rx="3" fill="#0f172a" fillOpacity="0.9" stroke="#ec4899" strokeWidth="0.8" />
+              <text x="656" y="209" fill="#fbcfe8" fontSize="8" fontWeight="bold" textAnchor="middle">PECAM-1 (CD31)</text>
             </g>
 
             {/* Intercellular Junction CD31 marker */}
-            <line x1="640" y1="150" x2="640" y2="184" stroke="#ec4899" strokeWidth="2" strokeDasharray="2 2" />
+            <line x1="656" y1="156" x2="656" y2="192" stroke="#ec4899" strokeWidth="2" strokeDasharray="2 2" />
           </svg>
         </div>
 

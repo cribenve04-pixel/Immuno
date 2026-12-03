@@ -23,7 +23,8 @@ import {
   SlidersHorizontal,
   HelpCircle,
   Columns2,
-  BookOpen
+  BookOpen,
+  Cpu
 } from 'lucide-react';
 import { HubTab } from './UnifiedSearchAndResourceHub';
 import { useTTS } from '../context/TTSContext';
@@ -43,6 +44,7 @@ interface HeaderProps {
   onOpenReaderSettings?: () => void;
   onOpenQuiz?: () => void;
   onOpenDiagrams?: () => void;
+  onOpenCircuitAtlas?: () => void;
   isSplitMode?: boolean;
   onToggleSplitMode?: () => void;
   pageZoom?: number;
@@ -56,6 +58,7 @@ export const Header: React.FC<HeaderProps> = ({
   onToggleFullscreen,
   onOpenReaderSettings,
   onOpenQuiz,
+  onOpenCircuitAtlas,
   isSplitMode,
   onToggleSplitMode,
   pageZoom = 100
@@ -132,10 +135,23 @@ export const Header: React.FC<HeaderProps> = ({
               onClick={onOpenQuiz}
               title="Simulatore Quiz d'Esame On-the-Go"
               aria-label="Simulatore Quiz d'Esame On-the-Go"
-              className="p-2 sm:px-2.5 sm:py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer"
+              className="p-2 sm:px-2.5 sm:py-1.5 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <HelpCircle className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="hidden sm:inline text-xs font-bold">Quiz</span>
+            </button>
+          )}
+
+          {/* 2b. Atlante Bio-Circuit Board (Schema Elettrico) */}
+          {onOpenCircuitAtlas && (
+            <button
+              onClick={onOpenCircuitAtlas}
+              title="Atlante Sinottico Interattivo a Schema Elettrico (Bio-Circuit Board & Simulatore KO)"
+              aria-label="Apri Atlante Bio-Circuit Board"
+              className="p-2 sm:px-2.5 sm:py-1.5 bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-800 dark:text-purple-300 border border-purple-300 dark:border-purple-700 rounded-lg transition-all shadow-2xs flex items-center gap-1.5 cursor-pointer shrink-0 whitespace-nowrap"
+            >
+              <Cpu className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+              <span className="hidden md:inline text-xs font-bold">Circuiti</span>
             </button>
           )}
 
