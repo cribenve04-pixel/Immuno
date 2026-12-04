@@ -16,7 +16,6 @@
 
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
-  Cpu,
   Search,
   X,
   Zap,
@@ -43,6 +42,7 @@ import {
   ZoomOut,
   Maximize2,
   Crosshair,
+  ArrowLeft,
   ArrowRight,
   Image as ImageIcon
 } from 'lucide-react';
@@ -460,13 +460,20 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
 
   // 8. Search & inline Quiz state
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isSearchFocused, setIsSearchFocused] = useState<boolean>(false);
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
 
   // Refs
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const boardContentRef = useRef<HTMLDivElement | null>(null);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
+  const zoomRef = useRef<number>(zoom);
+  const pinchRef = useRef<{
+    startDistance: number;
+    startZoom: number;
+    contentX: number;
+    contentY: number;
+  } | null>(null);
   const dragPanRef = useRef<{
     startX: number;
     startY: number;
@@ -476,6 +483,84 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
   const pendingFocusRef = useRef<{ compartmentId?: string; nodeId?: string } | null>(null);
 
   const activeWhiteboard = ANATOMICAL_WHITEBOARDS[activeBoardId];
+
+  // Keep zoomRef synced for real-time non-passive pinch-to-zoom math
+  useEffect(() => {
+    zoomRef.current = zoom;
+  }, [zoom]);
+
+  // Native two-finger pinch-to-zoom for Android & touchscreens (non-passive touchmove)
+  useEffect(() => {
+    if (mode === 'modal' && !isOpen) return;
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    const getTouchDistance = (t1: Touch, t2: Touch) =>
+      Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const t1 = e.touches[0];
+        const t2 = e.touches[1];
+        const dist = getTouchDistance(t1, t2);
+        if (dist < 10) return;
+        const rect = vp.getBoundingClientRect();
+        const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+        const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+        const currZoom = zoomRef.current;
+        pinchRef.current = {
+          startDistance: dist,
+          startZoom: currZoom,
+          contentX: (vp.scrollLeft + midX) / currZoom,
+          contentY: (vp.scrollTop + midY) / currZoom
+        };
+      } else {
+        pinchRef.current = null;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length !== 2 || !pinchRef.current) return;
+      e.preventDefault();
+      const t1 = e.touches[0];
+      const t2 = e.touches[1];
+      const dist = getTouchDistance(t1, t2);
+      const ratio = dist / pinchRef.current.startDistance;
+      const nextZoom = Math.max(0.25, Math.min(1.6, pinchRef.current.startZoom * ratio));
+      const rect = vp.getBoundingClientRect();
+      const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
+      const targetContentX = pinchRef.current.contentX;
+      const targetContentY = pinchRef.current.contentY;
+
+      zoomRef.current = nextZoom;
+      setZoom(nextZoom);
+
+      window.requestAnimationFrame(() => {
+        vp.scrollLeft = Math.max(0, targetContentX * nextZoom - midX);
+        vp.scrollTop = Math.max(0, targetContentY * nextZoom - midY);
+      });
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchRef.current = null;
+      }
+    };
+
+    vp.addEventListener('touchstart', onTouchStart, { passive: false });
+    vp.addEventListener('touchmove', onTouchMove, { passive: false });
+    vp.addEventListener('touchend', onTouchEnd, { passive: true });
+    vp.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      vp.removeEventListener('touchstart', onTouchStart);
+      vp.removeEventListener('touchmove', onTouchMove);
+      vp.removeEventListener('touchend', onTouchEnd);
+      vp.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [mode, isOpen]);
 
   // Observe natural unscaled whiteboard height so zoomed wrapper scrolls accurately
   useEffect(() => {
@@ -504,8 +589,8 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
       setZoom(0.75);
       return;
     }
-    const availableW = Math.max(360, vp.clientWidth - 48);
-    const ideal = Math.max(0.45, Math.min(1.0, availableW / WHITEBOARD_BASE_WIDTH));
+    const availableW = Math.max(280, vp.clientWidth - 20);
+    const ideal = Math.max(0.25, Math.min(1.0, availableW / WHITEBOARD_BASE_WIDTH));
     const rounded = Math.round(ideal * 20) / 20;
     setZoom(rounded);
     vp.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
@@ -586,7 +671,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
   useEffect(() => {
     const onOutside = (e: MouseEvent) => {
       if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
-        setIsSearchFocused(false);
+        setIsSearchOpen(false);
       }
     };
     document.addEventListener('mousedown', onOutside);
@@ -779,7 +864,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
       setSelectedNodeId(node.id);
       if (openTab) setInspectorTab(openTab);
       setSearchQuery('');
-      setIsSearchFocused(false);
+      setIsSearchOpen(false);
     },
     [activeBoardId, flyToElement, zoom]
   );
@@ -790,17 +875,17 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     setRevealedRecallKeys(new Set());
   }, []);
 
-  // Zoom controls
+  // Zoom controls (supports 25%–160% for phone overview & close-up)
   const adjustZoom = useCallback((delta: number) => {
     setZoom((prev) => {
       const next = Math.round((prev + delta) * 20) / 20;
-      return Math.max(0.45, Math.min(1.25, next));
+      return Math.max(0.25, Math.min(1.6, next));
     });
   }, []);
 
-  // Drag-to-pan handlers (scrollLeft/scrollTop panning with data-canvas-no-pan protection)
+  // Drag-to-pan handlers (mouse only — Android/touch uses native 1-finger momentum scroll + 2-finger pinch)
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (e.pointerType === 'touch' || e.button !== 0) return;
     const target = e.target as HTMLElement;
     if (
       target.closest(
@@ -1062,225 +1147,199 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
   };
 
   const shellContent = (
-    <div
-      className={`master-atlas-print-root flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden ${
-        mode === 'modal'
-          ? 'w-full h-full md:h-[95vh] md:max-w-[98vw] md:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl'
-          : 'w-full h-full'
-      }`}
-    >
-      {/* 1. TOP TOOLBAR (Hidden in PDF Print) */}
-      <div className="atlas-no-print shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2 flex flex-col gap-2 z-20">
-        {/* Row 1: Brand · 2-Board Switcher · Study Tools (Ripasso Attivo, KO Reset, Stampa PDF, Split, Close) */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-emerald-600/15 dark:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
-              <Cpu className="w-4 h-4" />
-            </div>
-            <div className="flex items-center gap-2 min-w-0">
-              <h2 className="text-xs sm:text-sm font-black tracking-tight text-slate-900 dark:text-slate-100 whitespace-nowrap">
-                Mappa Concettuale Anatomica
-              </h2>
-              <span className="hidden xl:inline text-[11px] font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums">
-                · Lavagna Zoomabile · {ALL_CIRCUIT_NODES.length} Nodi · Schemi Live
-              </span>
-            </div>
-          </div>
-
-          {/* 2-Board Segmented Switcher */}
-          <div
-            role="tablist"
-            aria-label="Seleziona Tavola Concettuale"
-            className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700 shrink-0"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeBoardId === 'immunology'}
-              onClick={() => handleSwitchBoard('immunology')}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeBoardId === 'immunology'
-                  ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              1. Immunologia (Cap. 0–V)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeBoardId === 'immunopathology'}
-              onClick={() => handleSwitchBoard('immunopathology')}
-              className={`px-2.5 py-1.5 rounded-md text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeBoardId === 'immunopathology'
-                  ? 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 shadow-2xs'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-              }`}
-            >
-              2. Immunopatologia (Cap. VI–VIII)
-            </button>
-          </div>
-
-          {/* Right Action Controls */}
-          <div className="flex items-center gap-1.5 flex-wrap shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveRecallMode((prev) => !prev)}
-              title="Oscura i nomi dei nodi e i termini chiave nei riassuntini per metterti alla prova"
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeRecallMode
-                  ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 border-amber-500'
-                  : 'bg-slate-100 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/40 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
-              }`}
-            >
-              {activeRecallMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span>Ripasso Attivo</span>
-            </button>
-
-            {knockedOutIds.size > 0 && (
-              <button
-                type="button"
-                onClick={resetAllKnockouts}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Ripristina KO ({knockedOutIds.size})</span>
-              </button>
-            )}
-
-            <button
-              type="button"
-              onClick={handlePrintAtlasPdf}
-              title="Esporta questa mappa concettuale in PDF A4 pulito"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Printer className="w-3.5 h-3.5" />
-              <span>Stampa / PDF</span>
-            </button>
-
-            {mode === 'modal' && onRequestSplitWithCircuit && (
-              <button
-                type="button"
-                onClick={() =>
-                  onRequestSplitWithCircuit(activeBoardId === 'immunology' ? 1 : 6, undefined)
-                }
-                title="Affianca questa mappa 50/50 con il Manuale"
-                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Columns2 className="w-3.5 h-3.5" />
-                <span>Affianca 50/50</span>
-              </button>
-            )}
-
+    <div className="master-atlas-print-root flex flex-col w-full h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
+      {/* 1. ULTRA-MINIMAL SINGLE-ROW TOP BAR (~42px, Hidden in PDF Print) */}
+      <div className="atlas-no-print shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-1 flex flex-col gap-1 z-20">
+        <div className="flex items-center justify-between gap-1.5 min-h-[34px]">
+          {/* Left: Back to Manual + Compact 2-Board Switcher + Quick Compartment Select */}
+          <div className="flex items-center gap-1.5 min-w-0">
             {mode === 'modal' && onClose && (
               <button
                 type="button"
                 onClick={onClose}
-                title="Chiudi Atlante (Esc)"
-                aria-label="Chiudi Atlante"
-                className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/50 text-slate-600 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer shrink-0"
+                title="Torna al Manuale (Esc)"
+                aria-label="Torna al Manuale"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden md:inline">Manuale</span>
               </button>
             )}
-          </div>
-        </div>
 
-        {/* Row 2: Quick Compartment Fly-To · Search 58 Nodes · Whiteboard Zoom Controls */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          {/* Quick Compartment Anchors */}
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-[200px]">
-            <span className="text-[11px] font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 shrink-0">
-              Compartimenti:
-            </span>
-            {activeWhiteboard.compartments.map((comp) => (
+            <div
+              role="tablist"
+              aria-label="Seleziona Tavola Concettuale"
+              className="flex items-center gap-0.5 bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-md border border-slate-200 dark:border-slate-700 shrink-0"
+            >
               <button
-                key={comp.id}
                 type="button"
-                onClick={() => flyToElement(`#${comp.id}`)}
-                className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                role="tab"
+                aria-selected={activeBoardId === 'immunology'}
+                onClick={() => handleSwitchBoard('immunology')}
+                className={`px-2 py-1 rounded text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeBoardId === 'immunology'
+                    ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
               >
-                {comp.shortNavLabel}
+                <span className="sm:hidden">Immuno</span>
+                <span className="hidden sm:inline">Immunologia</span>
               </button>
-            ))}
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeBoardId === 'immunopathology'}
+                onClick={() => handleSwitchBoard('immunopathology')}
+                className={`px-2 py-1 rounded text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeBoardId === 'immunopathology'
+                    ? 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-300 shadow-2xs'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                }`}
+              >
+                <span className="sm:hidden">Patologia</span>
+                <span className="hidden sm:inline">Immunopatologia</span>
+              </button>
+            </div>
+
+            {/* Compact Jump-to-Compartment Dropdown (saves an entire toolbar row) */}
+            <select
+              defaultValue=""
+              aria-label="Salta a un compartimento anatomico"
+              onChange={(e) => {
+                if (e.target.value) {
+                  flyToElement(`#${e.target.value}`);
+                  e.target.value = '';
+                }
+              }}
+              className="hidden sm:block max-w-[175px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[11px] font-semibold px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer truncate"
+            >
+              <option value="">Vai a compartimento…</option>
+              {activeWhiteboard.compartments.map((comp) => (
+                <option key={comp.id} value={comp.id}>
+                  {comp.shortNavLabel}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0 flex-wrap">
-            {/* Quick Search across all 58 nodes */}
-            <div ref={searchBoxRef} className="relative w-52 sm:w-60 shrink-0">
-              <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={searchQuery}
-                onFocus={() => setIsSearchFocused(true)}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setIsSearchFocused(true);
-                }}
-                placeholder="Cerca sigla, cellula, gene..."
-                aria-label="Cerca tra i 58 nodi della mappa"
-                className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-              {searchQuery && (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Cancella ricerca"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              )}
+          {/* Right: Compact Search Popover · Zoom · Ripasso · KO · PDF · 50/50 */}
+          <div className="flex items-center gap-1 shrink-0">
+            {/* Collapsible Search Popover */}
+            <div ref={searchBoxRef} className="relative shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen((prev) => !prev)}
+                title="Cerca sigla, cellula, gene o farmaco"
+                aria-label="Cerca nella mappa"
+                className={`p-1.5 rounded-md border transition-colors cursor-pointer ${
+                  isSearchOpen || searchQuery
+                    ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-400 dark:border-emerald-700'
+                    : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                <Search className="w-3.5 h-3.5" />
+              </button>
 
-              {isSearchFocused && searchQuery.trim().length > 0 && (
-                <div className="absolute left-0 right-0 top-full mt-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl max-h-80 overflow-y-auto z-50 divide-y divide-slate-100 dark:divide-slate-800">
-                  {searchResults.length === 0 ? (
-                    <div className="px-3 py-3 text-xs text-slate-500 text-center">
-                      Nessun nodo trovato per "{searchQuery}"
+              {isSearchOpen && (
+                <div className="absolute right-0 top-full mt-1.5 w-72 sm:w-80 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl shadow-2xl p-2 z-50 space-y-1.5">
+                  <div className="relative">
+                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <input
+                      type="text"
+                      autoFocus
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Cerca sigla, cellula, gene, farmaco..."
+                      aria-label="Cerca tra i 58 nodi della mappa"
+                      className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                    {searchQuery && (
+                      <button
+                        type="button"
+                        onClick={() => setSearchQuery('')}
+                        aria-label="Cancella ricerca"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Quick compartment shortcuts on mobile inside popover */}
+                  {!searchQuery.trim() && (
+                    <div className="pt-1 space-y-1">
+                      <div className="text-[10px] font-mono uppercase font-bold text-slate-500 px-1">
+                        Salta al compartimento
+                      </div>
+                      <div className="flex flex-wrap gap-1">
+                        {activeWhiteboard.compartments.map((comp) => (
+                          <button
+                            key={comp.id}
+                            type="button"
+                            onClick={() => {
+                              flyToElement(`#${comp.id}`);
+                              setIsSearchOpen(false);
+                            }}
+                            className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
+                          >
+                            {comp.shortNavLabel}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  ) : (
-                    searchResults.map((node) => {
-                      const loc = findNodeInAnatomicalWhiteboards(node.id);
-                      const step = MASTER_STEP_BY_NODE_ID[node.id];
-                      return (
-                        <button
-                          key={node.id}
-                          type="button"
-                          onClick={() => jumpToNode(node)}
-                          className="w-full text-left px-3 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors flex flex-col gap-0.5 cursor-pointer"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <span className="font-mono font-bold text-[11px] text-emerald-700 dark:text-emerald-400">
-                              {loc?.boardId === 'immunology' ? 'Tav. 1' : 'Tav. 2'} · Passo{' '}
-                              {step?.stepNumber ?? '—'}
-                            </span>
-                            <span className="text-[10px] font-mono text-slate-500">
-                              Cap. {node.manualLink.chapterRoman}
-                            </span>
-                          </div>
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                            {step?.expandedTitle || node.label}
-                          </span>
-                          <span className="text-[11px] text-rose-700 dark:text-rose-400 leading-snug">
-                            KO: {node.knockout.clinicalSyndrome}
-                          </span>
-                        </button>
-                      );
-                    })
+                  )}
+
+                  {searchQuery.trim().length > 0 && (
+                    <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
+                      {searchResults.length === 0 ? (
+                        <div className="px-2 py-3 text-xs text-slate-500 text-center">
+                          Nessun nodo trovato per "{searchQuery}"
+                        </div>
+                      ) : (
+                        searchResults.map((node) => {
+                          const loc = findNodeInAnatomicalWhiteboards(node.id);
+                          const step = MASTER_STEP_BY_NODE_ID[node.id];
+                          return (
+                            <button
+                              key={node.id}
+                              type="button"
+                              onClick={() => jumpToNode(node)}
+                              className="w-full text-left px-2 py-2 hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors flex flex-col gap-0.5 cursor-pointer"
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="font-mono font-bold text-[10.5px] text-emerald-700 dark:text-emerald-400">
+                                  {loc?.boardId === 'immunology' ? 'Tav. 1' : 'Tav. 2'} · Passo{' '}
+                                  {step?.stepNumber ?? '—'}
+                                </span>
+                                <span className="text-[10px] font-mono text-slate-500">
+                                  Cap. {node.manualLink.chapterRoman}
+                                </span>
+                              </div>
+                              <span className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
+                                {step?.expandedTitle || node.label}
+                              </span>
+                              <span className="text-[11px] text-rose-700 dark:text-rose-400 leading-snug">
+                                KO: {node.knockout.clinicalSyndrome}
+                              </span>
+                            </button>
+                          );
+                        })
+                      )}
+                    </div>
                   )}
                 </div>
               )}
             </div>
 
-            {/* Whiteboard Zoom Controls */}
-            <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-lg border border-slate-200 dark:border-slate-700 p-0.5 shrink-0">
+            {/* Compact Zoom Cluster (-/+ hidden on narrow phones where 2-finger pinch is used) */}
+            <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-md border border-slate-200 dark:border-slate-700 p-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => adjustZoom(-0.1)}
-                disabled={zoom <= 0.45}
-                title="Riduci zoom (Ctrl + Rotellina)"
+                disabled={zoom <= 0.25}
+                title="Riduci zoom"
                 aria-label="Riduci zoom"
-                className="p-1.5 rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 disabled:opacity-40 cursor-pointer"
+                className="hidden sm:inline-flex p-1 rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 disabled:opacity-40 cursor-pointer"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -1288,68 +1347,118 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
                 type="button"
                 onClick={() => setZoom(1)}
                 title="Imposta zoom 100%"
-                className="px-2 py-1 text-[11px] font-mono font-bold tabular-nums text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-900 rounded-md cursor-pointer"
+                className="px-1.5 py-0.5 text-[10.5px] font-mono font-bold tabular-nums text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-900 rounded cursor-pointer"
               >
                 {Math.round(zoom * 100)}%
               </button>
               <button
                 type="button"
                 onClick={() => adjustZoom(0.1)}
-                disabled={zoom >= 1.25}
+                disabled={zoom >= 1.6}
                 title="Aumenta zoom"
                 aria-label="Aumenta zoom"
-                className="p-1.5 rounded-md text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 disabled:opacity-40 cursor-pointer"
+                className="hidden sm:inline-flex p-1 rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 disabled:opacity-40 cursor-pointer"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={fitOverview}
-                title="Adatta larghezza alla finestra (Vista d'Insieme)"
-                className="ml-0.5 px-2 py-1 rounded-md text-[11px] font-bold text-indigo-700 dark:text-indigo-300 hover:bg-white dark:hover:bg-slate-900 flex items-center gap-1 whitespace-nowrap cursor-pointer"
+                title="Vista d'Insieme (adatta alla larghezza)"
+                aria-label="Vista d'Insieme"
+                className="p-1 rounded text-indigo-700 dark:text-indigo-300 hover:bg-white dark:hover:bg-slate-900 cursor-pointer"
               >
-                <Crosshair className="w-3.5 h-3.5 shrink-0" />
-                <span>Vista d’Insieme</span>
+                <Crosshair className="w-3.5 h-3.5" />
               </button>
             </div>
+
+            {/* Ripasso Attivo Toggle */}
+            <button
+              type="button"
+              onClick={() => setActiveRecallMode((prev) => !prev)}
+              title="Ripasso Attivo: oscura etichette e parole chiave"
+              aria-label="Ripasso Attivo"
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                activeRecallMode
+                  ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 border-amber-500'
+                  : 'bg-slate-100 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/40 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700'
+              }`}
+            >
+              {activeRecallMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+              <span className="hidden lg:inline">Ripasso</span>
+            </button>
+
+            {knockedOutIds.size > 0 && (
+              <button
+                type="button"
+                onClick={resetAllKnockouts}
+                title="Ripristina tutti i Knock-Out"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer tabular-nums"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>KO ({knockedOutIds.size})</span>
+              </button>
+            )}
+
+            {/* Stampa / PDF */}
+            <button
+              type="button"
+              onClick={handlePrintAtlasPdf}
+              title="Stampa o salva in PDF A4"
+              aria-label="Stampa o salva in PDF"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Printer className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">PDF</span>
+            </button>
+
+            {/* Affianca 50/50 */}
+            {mode === 'modal' && onRequestSplitWithCircuit && (
+              <button
+                type="button"
+                onClick={() =>
+                  onRequestSplitWithCircuit(activeBoardId === 'immunology' ? 1 : 6, undefined)
+                }
+                title="Affianca 50/50 con il Manuale"
+                aria-label="Affianca 50/50 con il Manuale"
+                className="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Columns2 className="w-3.5 h-3.5" />
+                <span className="hidden xl:inline">50/50</span>
+              </button>
+            )}
           </div>
         </div>
 
-        {/* Active Recall Status Bar */}
+        {/* Ultra-compact Active Recall strip (only shown when Ripasso Attivo is ON) */}
         {activeRecallMode && (
-          <div className="flex items-center justify-between gap-2 flex-wrap px-3 py-1.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-xs">
-            <div className="flex items-center gap-2 text-amber-950 dark:text-amber-200">
-              <EyeOff className="w-3.5 h-3.5 shrink-0" />
-              <span className="font-semibold">
-                Ripasso Attivo: clicca sulle etichette e sui termini chiave nei riassuntini per verificarli.
-              </span>
-              <span className="font-mono font-bold tabular-nums">
-                · Svelate {revealedRecallCount}/{recallTargetKeys.length}
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center justify-between gap-2 px-2 py-1 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[11px]">
+            <span className="font-mono font-bold tabular-nums text-amber-950 dark:text-amber-200">
+              Ripasso Attivo · Svelate {revealedRecallCount}/{recallTargetKeys.length}
+            </span>
+            <div className="flex items-center gap-1 shrink-0">
               <button
                 type="button"
                 onClick={revealAllRecall}
-                className="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 hover:bg-amber-100 cursor-pointer whitespace-nowrap"
+                className="px-2 py-0.5 rounded text-[10.5px] font-bold bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 cursor-pointer"
               >
                 Svela tutto
               </button>
               <button
                 type="button"
                 onClick={hideAllRecall}
-                className="px-2 py-1 rounded-md text-[11px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-100 cursor-pointer whitespace-nowrap"
+                className="px-2 py-0.5 rounded text-[10.5px] font-bold bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 cursor-pointer"
               >
-                Nascondi tutto
+                Nascondi
               </button>
             </div>
           </div>
         )}
       </div>
 
-      {/* 2. MAIN WORKSPACE: ZOOMABLE 2D ANATOMICAL WHITEBOARD + 4-TAB INSPECTOR DRAWER */}
+      {/* 2. MAIN WORKSPACE: FULL-BLEED ZOOMABLE 2D ANATOMICAL WHITEBOARD + 4-TAB INSPECTOR DRAWER */}
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
-        {/* ZOOMABLE & DRAGGABLE WHITEBOARD VIEWPORT */}
+        {/* ZOOMABLE & TOUCH-PINCHABLE WHITEBOARD VIEWPORT */}
         <div
           ref={viewportRef}
           onPointerDown={handleCanvasPointerDown}
@@ -1357,7 +1466,8 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
           onPointerUp={handleCanvasPointerUp}
           onPointerCancel={handleCanvasPointerUp}
           onWheel={handleCanvasWheel}
-          className={`master-atlas-scroll-body bio-circuit-board flex-1 overflow-auto custom-scrollbar p-4 sm:p-6 ${
+          style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'contain' }}
+          className={`master-atlas-scroll-body bio-circuit-board flex-1 overflow-auto custom-scrollbar p-1.5 sm:p-2.5 ${
             isDraggingPan ? 'cursor-grabbing select-none' : 'cursor-grab'
           }`}
         >
@@ -1372,51 +1482,46 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
             {/* Unscaled spacious 2D whiteboard surface transformed cleanly from top-left */}
             <div
               ref={boardContentRef}
-              className="atlas-whiteboard-surface space-y-6 pb-10"
+              className="atlas-whiteboard-surface space-y-5 pb-10"
               style={{
                 width: `${WHITEBOARD_BASE_WIDTH}px`,
                 transform: `scale(${zoom})`,
-                transformOrigin: 'top left'
+                transformOrigin: 'top left',
+                willChange: 'transform'
               }}
             >
-              {/* PRINTABLE WHITEBOARD HEADER */}
-              <header className="atlas-board-header bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-2xl p-6 shadow-2xs">
-                <div className="flex items-center justify-between gap-4 flex-wrap">
-                  <div>
-                    <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                      {activeWhiteboard.chaptersRange}
-                    </div>
-                    <h1 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50 mt-1">
-                      {activeWhiteboard.title}
-                    </h1>
-                    <p className="text-sm text-slate-700 dark:text-slate-300 mt-1.5 max-w-4xl leading-relaxed">
-                      {activeWhiteboard.subtitle}
-                    </p>
-                  </div>
-                  <div className="atlas-no-print text-xs text-slate-600 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 space-y-1">
-                    <div className="font-bold text-slate-800 dark:text-slate-100">
-                      Come navigare la lavagna
-                    </div>
-                    <div>· Trascina lo sfondo per spostarti · Ctrl + Rotellina per lo Zoom</div>
-                    <div>· Gli schemi interattivi in ogni compartimento sono subito cliccabili dal vivo</div>
-                  </div>
+              {/* WHISPER-THIN 1-LINE ON-SCREEN LEGEND (replaces massive 260px header card) */}
+              <div className="atlas-no-print flex items-center justify-between gap-4 px-2 pt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
+                <div className="flex items-center gap-4 flex-wrap">
+                  <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
+                    {activeWhiteboard.chaptersRange}
+                  </span>
+                  <span className="text-emerald-800 dark:text-emerald-300">
+                    — Verde ↓ Attiva
+                  </span>
+                  <span className="text-rose-800 dark:text-rose-300">
+                    — Rosso ⊣ Inibisce
+                  </span>
+                  <span className="text-purple-800 dark:text-purple-300">
+                    — Viola ⇣ Ponte
+                  </span>
                 </div>
+                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                  Pizzica con 2 dita su Android · Ctrl + Rotella su desktop
+                </span>
+              </div>
 
-                {/* Color Legend */}
-                <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-x-6 gap-y-1.5 text-xs font-semibold">
-                  <span className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300">
-                    <span className="w-3.5 h-0.5 bg-emerald-600 inline-block" />
-                    Verde ↓ = Attivazione / Cascata
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-rose-800 dark:text-rose-300">
-                    <span className="w-3.5 h-0.5 bg-rose-600 inline-block" />
-                    Rosso ⊣ = Inibizione / Freno / Blocco
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-purple-800 dark:text-purple-300">
-                    <span className="w-3.5 h-0.5 bg-purple-600 inline-block" />
-                    Viola ⇣ = Ponte tra Compartimenti / Sistemi
-                  </span>
+              {/* PRINT-ONLY FULL ACADEMIC HEADER (zero vertical space on screen!) */}
+              <header className="atlas-board-header hidden print:block bg-white border border-slate-300 rounded-xl p-5">
+                <div className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+                  {activeWhiteboard.chaptersRange}
                 </div>
+                <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-1">
+                  {activeWhiteboard.title}
+                </h1>
+                <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
+                  {activeWhiteboard.subtitle}
+                </p>
               </header>
 
               {/* KNOCK-OUT CLINICAL FAULT BANNER (shown when any KO active on this board) */}
@@ -2237,13 +2342,11 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
   }
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
+    <main
       aria-label="Mappa Concettuale Anatomica di Immunologia e Immunopatologia"
-      className="master-atlas-dialog fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-0 md:p-3"
+      className="master-atlas-dialog fixed inset-0 z-50 w-screen h-[100dvh] bg-slate-50 dark:bg-slate-950 flex flex-col overflow-hidden"
     >
       {shellContent}
-    </div>
+    </main>
   );
 };
