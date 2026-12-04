@@ -2,57 +2,47 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  *
- * ATLANTE CONCETTUALE ANATOMICO ZOOMABILE — IMMUNOLOGIA & IMMUNOPATOLOGIA
- * - Due grandi lavagne concettuali 2D zoomabili e navigabili (Pan + Zoom + Vista d'Insieme):
- *   1. Tavola 1: Immunologia Generale (Cap. 0–V · 5 Compartimenti Anatomici · 43 Tappe)
- *   2. Tavola 2: Immunopatologia & Terapia (Cap. VI–VIII · 4 Isole Cliniche · 15 Tappe)
- * - Rami paralleli organici dentro compartimenti anatomici illustrati (Midollo/Timo, Epitelio/Tessuto,
- *   Vaso Sanguigno, Linfonodo, Complemento/Mucose, Ipersensibilità I–IV, Autoimmunità, Trapianti, Onco/PID)
- * - Schemi interattivi dei capitoli ESPLICITI e DAL VIVO in anteprime grandi dentro ogni compartimento
- *   con pulsante "Espandi a schermo intero"
- * - Illustrazioni scientifiche ad alta risoluzione, disegni cellulari SVG, riassuntini a punti,
- *   sigle sempre spiegate per esteso, Ripasso Attivo, Simulatore KO, Scheda/Quiz Reali e Stampa PDF A4.
+ * PERCORSO DIDATTICO GUIDATO — IMMUNOLOGIA & IMMUNOPATOLOGIA (DAL GENERALE AL SPECIFICO)
+ * - Sezione 0: Panoramica & Mappa di Orientamento (I Giocatori, Linea Temporale, Mappa del Viaggio)
+ * - Barra Globale Sticky "Modalità Studio":
+ *   • 🧭 1ª Passata (Solo Base)
+ *   • 🔬 Tutto Espanso
+ *   • ⚡ Ripasso & Orale
+ * - 5 Compartimenti Anatomici (Cap. 0–V · 43 passi) + 4 Isole Cliniche (Cap. VI–VIII · 15 passi)
+ * - Mini-introduzione "Il Problema e la Soluzione in 3 righe" prima di ogni Riassuntino Schematico
+ * - Card con Fisiologia Base sempre visibile + Pillole Inline a Fisarmonica (Meccanismo, Clinica,
+ *   Farmaci condizionale, Quiz MCQ + Orale) — eliminato completamente il pannello laterale
+ * - Connettori Causa → Effetto senza numeri inutili + Intestazioni di Biforcazione esplicite
+ * - Responsive Mobile & Tablet First + Zoom 2 dita su Android + Stampa PDF A4
  */
 
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import {
   Search,
   X,
-  Zap,
-  ZapOff,
-  AlertTriangle,
   RotateCcw,
   BookOpen,
   Columns2,
-  FlaskConical,
-  Stethoscope,
-  Pill,
-  HelpCircle,
-  CheckCircle2,
-  XCircle,
-  Sparkles,
-  Activity,
   Eye,
   EyeOff,
   Lightbulb,
   Printer,
-  ChevronRight,
   ShieldAlert,
   ZoomIn,
   ZoomOut,
   Maximize2,
-  Crosshair,
   ArrowLeft,
   ArrowRight,
-  Image as ImageIcon
+  GitBranch,
+  Image as ImageIcon,
+  Target
 } from 'lucide-react';
 import {
   computeKnockoutPropagation,
   CircuitNode,
   CircuitEdge,
   SignalEdgeType,
-  NodeSimulationState,
-  EdgeSimulationState
+  NodeSimulationState
 } from '../data/immunologyCircuitData';
 import {
   ALL_CIRCUIT_NODES,
@@ -68,8 +58,8 @@ import {
   findNodeInAnatomicalWhiteboards,
   resolveAnatomicalInitialTarget
 } from '../data/immunologyAnatomicalMaps';
+import { STEP_STUDY_ENRICHMENTS } from '../data/immunologyStepEnrichments';
 import { IMAGES, ImageAssetKey } from '../data/imageAssets';
-import { BioCellIllustration, getIllustrationTypeForNode } from './BioCellIllustrations';
 import { ALL_EXAM_QUESTIONS, ExamQuestion } from '../data/examQuestions';
 import {
   VisualSimulatorOverlay,
@@ -79,6 +69,8 @@ import {
   AnatomicalBackdropSvg,
   LiveSimulatorPreviewFrame
 } from './AnatomicalCompartmentVisuals';
+import { OverviewOrientationSection } from './OverviewOrientationSection';
+import { StepAccordionCard, StudyMode } from './StepAccordionCard';
 
 export interface InteractiveImmunologyCircuitMapProps {
   mode?: 'modal' | 'embedded';
@@ -90,10 +82,6 @@ export interface InteractiveImmunologyCircuitMapProps {
   initialChapterId?: number;
   initialPathwayId?: string;
 }
-
-type InspectorTab = 'mechanism' | 'clinical' | 'drugs' | 'quiz';
-
-const WHITEBOARD_BASE_WIDTH = 1480;
 
 const TONE_STYLES: Record<
   AnatomicalCompartment['tone'],
@@ -156,12 +144,6 @@ const TONE_STYLES: Record<
   }
 };
 
-function getSignalColor(type: SignalEdgeType = 'activates'): string {
-  if (type === 'inhibits') return '#e11d48';
-  if (type === 'bridge') return '#9333ea';
-  return '#059669';
-}
-
 function getArrowBoxClasses(type: SignalEdgeType = 'activates') {
   if (type === 'inhibits') {
     return {
@@ -181,6 +163,14 @@ function getArrowBoxClasses(type: SignalEdgeType = 'activates') {
   };
 }
 
+/** Rimuove eventuali vecchi prefissi numerici (es. "Passo 1 → 2 · " o "14 → 15 · ") dai connettori */
+function cleanNarrativeBridgeLabel(label: string): string {
+  return label
+    .replace(/^(?:Passo\s*)?\d+\s*(?:→|->|&|⊣)\s*\d+\s*·\s*/i, '')
+    .replace(/^Fine Fascia\s*\d+\s*·\s*/i, '')
+    .trim();
+}
+
 function parseRecallTokens(text: string): Array<{ type: 'text' | 'cloze'; value: string }> {
   const parts = text.split(/(\[\[.*?\]\])/g);
   return parts
@@ -193,7 +183,7 @@ function parseRecallTokens(text: string): Array<{ type: 'text' | 'cloze'; value:
     });
 }
 
-function findMatchingQuestionsForNode(node: CircuitNode, limit = 6): ExamQuestion[] {
+function findMatchingQuestionsForNode(node: CircuitNode, limit = 3): ExamQuestion[] {
   const { keywords, lessonNumbers, targetSectionPrefixes } = node.quizMatch;
   const normalizedKeywords = keywords.map((k) => k.toLowerCase());
   const exactSectionId = node.manualLink.sectionId.toLowerCase();
@@ -234,7 +224,7 @@ function findMatchingQuestionsForNode(node: CircuitNode, limit = 6): ExamQuestio
 }
 
 /**
- * Freccia verticale pulita tra nodi di un ramo o tra compartimenti anatomici
+ * Connettore Causa → Effetto pulito tra due passi o tra due compartimenti (zero numeri inutili)
  */
 const BranchArrow: React.FC<{
   label: string;
@@ -244,13 +234,14 @@ const BranchArrow: React.FC<{
 }> = ({ label, type = 'activates', isCut = false, large = false }) => {
   const style = getArrowBoxClasses(type);
   const stroke = isCut ? '#94a3b8' : style.stroke;
+  const cleanLabel = cleanNarrativeBridgeLabel(label);
 
   return (
-    <div className={`flex flex-col items-center ${large ? 'my-5' : 'my-2'} atlas-flow-arrow`}>
+    <div className={`flex flex-col items-center ${large ? 'my-4 sm:my-5' : 'my-2'} atlas-flow-arrow`}>
       <svg
         width="24"
-        height={large ? 24 : 14}
-        viewBox={large ? '0 0 24 24' : '0 0 24 14'}
+        height={large ? 22 : 14}
+        viewBox={large ? '0 0 24 22' : '0 0 24 14'}
         className="shrink-0"
         aria-hidden="true"
       >
@@ -258,7 +249,7 @@ const BranchArrow: React.FC<{
           x1="12"
           y1="0"
           x2="12"
-          y2={large ? 24 : 14}
+          y2={large ? 22 : 14}
           stroke={stroke}
           strokeWidth={large ? 2.5 : 2}
           strokeDasharray={isCut ? '4 4' : type === 'bridge' ? '5 3' : undefined}
@@ -266,7 +257,9 @@ const BranchArrow: React.FC<{
       </svg>
 
       <div
-        className={`w-full ${large ? 'max-w-4xl px-5 py-2.5 text-sm border-2' : 'px-3 py-1.5 text-xs border'} rounded-xl font-semibold text-center leading-snug ${
+        className={`w-full ${
+          large ? 'max-w-4xl px-4 sm:px-5 py-2.5 text-xs sm:text-sm border-2' : 'px-3 py-1.5 text-[11.5px] border'
+        } rounded-xl font-semibold text-center leading-snug ${
           isCut
             ? 'bg-slate-100 dark:bg-slate-900 border-dashed border-amber-400 dark:border-amber-700 text-slate-500 dark:text-slate-400 line-through'
             : style.box
@@ -274,16 +267,16 @@ const BranchArrow: React.FC<{
       >
         {isCut && (
           <span className="inline-block mr-1.5 font-mono text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400 no-underline">
-            [KO: Segnale Interrotto]
+            [KO: Segnale interrotto]
           </span>
         )}
-        <span>{label}</span>
+        <span>{cleanLabel}</span>
       </div>
 
       <svg
         width="28"
-        height={large ? 26 : 18}
-        viewBox={large ? '0 0 28 26' : '0 0 28 18'}
+        height={large ? 24 : 18}
+        viewBox={large ? '0 0 28 24' : '0 0 28 18'}
         className="shrink-0"
         aria-hidden="true"
       >
@@ -291,7 +284,7 @@ const BranchArrow: React.FC<{
           x1="14"
           y1="0"
           x2="14"
-          y2={type === 'inhibits' ? (large ? 20 : 12) : large ? 17 : 10}
+          y2={type === 'inhibits' ? (large ? 18 : 12) : large ? 15 : 10}
           stroke={stroke}
           strokeWidth={large ? 2.5 : 2}
           strokeDasharray={isCut ? '4 4' : type === 'bridge' ? '5 3' : undefined}
@@ -299,68 +292,19 @@ const BranchArrow: React.FC<{
         {type === 'inhibits' ? (
           <line
             x1="5"
-            y1={large ? 20 : 12}
+            y1={large ? 18 : 12}
             x2="23"
-            y2={large ? 20 : 12}
+            y2={large ? 18 : 12}
             stroke={stroke}
             strokeWidth="3"
             strokeLinecap="round"
           />
         ) : (
           <polygon
-            points={large ? '7,15 21,15 14,25' : '8,9 20,9 14,17'}
+            points={large ? '7,13 21,13 14,23' : '8,9 20,9 14,17'}
             fill={stroke}
           />
         )}
-      </svg>
-    </div>
-  );
-};
-
-/**
- * Albero SVG di biforcazione che collega un Hub (es. Sinapsi Immunologica nel Linfonodo)
- * ai rami paralleli sottostanti.
- */
-const MultiBranchForkSvg: React.FC<{ branchCount: number; label?: string }> = ({
-  branchCount,
-  label
-}) => {
-  const safeCount = Math.max(2, Math.min(4, branchCount));
-  const xs =
-    safeCount === 2
-      ? [250, 750]
-      : safeCount === 3
-        ? [166, 500, 834]
-        : [125, 375, 625, 875];
-
-  return (
-    <div className="my-3 flex flex-col items-center">
-      {label && (
-        <div className="max-w-4xl px-4 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/45 border border-purple-300 dark:border-purple-800 text-xs sm:text-[13px] font-bold text-purple-950 dark:text-purple-100 text-center leading-snug">
-          {label}
-        </div>
-      )}
-      <svg
-        viewBox="0 0 1000 54"
-        className="w-full h-12 overflow-visible"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <line x1="500" y1="0" x2="500" y2="20" stroke="#9333ea" strokeWidth="2.5" />
-        <line
-          x1={xs[0]}
-          y1="20"
-          x2={xs[xs.length - 1]}
-          y2="20"
-          stroke="#9333ea"
-          strokeWidth="2.5"
-        />
-        {xs.map((x) => (
-          <g key={x}>
-            <line x1={x} y1="20" x2={x} y2="44" stroke="#9333ea" strokeWidth="2.2" />
-            <polygon points={`${x - 7},42 ${x + 7},42 ${x},53`} fill="#9333ea" />
-          </g>
-        ))}
       </svg>
     </div>
   );
@@ -427,69 +371,84 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
   initialChapterId,
   initialPathwayId
 }) => {
-  // 1. Active Whiteboard ('immunology' | 'immunopathology')
-  const [activeBoardId, setActiveBoardId] = useState<MasterBoardId>(
-    () => resolveAnatomicalInitialTarget(initialChapterId, initialPathwayId).boardId
+  const initialResolved = useMemo(
+    () => resolveAnatomicalInitialTarget(initialChapterId, initialPathwayId),
+    [initialChapterId, initialPathwayId]
   );
 
-  // 2. Zoom level & whiteboard measured height (for crisp zero-dead-space scrolling & panning)
-  const [zoom, setZoom] = useState<number>(0.78);
-  const [boardNaturalHeight, setBoardNaturalHeight] = useState<number>(3600);
-  const [isDraggingPan, setIsDraggingPan] = useState<boolean>(false);
+  const [activeBoardId, setActiveBoardId] = useState<MasterBoardId>(initialResolved.boardId);
+  const [studyMode, setStudyMode] = useState<StudyMode>('base');
+  const [studyModeEpoch, setStudyModeEpoch] = useState<number>(0);
 
-  // 3. Live embedded simulator selection per compartment + Fullscreen overlay
+  const [highlightedNodeId, setHighlightedNodeId] = useState<string | null>(null);
+  const [knockedOutIds, setKnockedOutIds] = useState<Set<string>>(() => new Set());
+  const [activeRecallMode, setActiveRecallMode] = useState<boolean>(false);
+  const [revealedRecallKeys, setRevealedRecallKeys] = useState<Set<string>>(() => new Set());
+
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
+
+  // Embedded simulator selection per compartment & fullscreen expand
   const [activeSimByCompartment, setActiveSimByCompartment] = useState<
     Record<string, VisualSimulatorId>
   >({});
   const [expandedSimulatorId, setExpandedSimulatorId] = useState<VisualSimulatorId | null>(null);
 
-  // 4. Scientific illustration lightbox
+  // Lightbox for scientific figures
   const [lightboxImage, setLightboxImage] = useState<{ src: string; caption: string } | null>(null);
 
-  // 5. Inspector Drawer state (4 tabs)
-  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
-  const [inspectorTab, setInspectorTab] = useState<InspectorTab>('mechanism');
-  const [highlightedNodeId, setHighlightedNodeId] = useState<string | null>(null);
+  // Responsive native zoom (default 1 = 100% crisp responsive layout; supports Android 2-finger pinch & desktop zoom)
+  const [zoom, setZoom] = useState<number>(1);
+  const [boardNaturalHeight, setBoardNaturalHeight] = useState<number>(3200);
+  const [boardNaturalWidth, setBoardNaturalWidth] = useState<number>(1280);
+  const [isDraggingPan, setIsDraggingPan] = useState<boolean>(false);
 
-  // 6. Active Recall ("Ripasso Attivo") state
-  const [activeRecallMode, setActiveRecallMode] = useState<boolean>(false);
-  const [revealedRecallKeys, setRevealedRecallKeys] = useState<Set<string>>(() => new Set());
-
-  // 7. Knock-Out oral exam simulator state
-  const [knockedOutIds, setKnockedOutIds] = useState<Set<string>>(() => new Set());
-
-  // 8. Search & inline Quiz state
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
-  const [quizAnswers, setQuizAnswers] = useState<Record<string, number>>({});
-
-  // Refs
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const boardContentRef = useRef<HTMLDivElement | null>(null);
   const searchBoxRef = useRef<HTMLDivElement | null>(null);
-  const zoomRef = useRef<number>(zoom);
-  const pinchRef = useRef<{
-    startDistance: number;
-    startZoom: number;
-    contentX: number;
-    contentY: number;
-  } | null>(null);
   const dragPanRef = useRef<{
     startX: number;
     startY: number;
     scrollLeft: number;
     scrollTop: number;
   } | null>(null);
-  const pendingFocusRef = useRef<{ compartmentId?: string; nodeId?: string } | null>(null);
+  const zoomRef = useRef<number>(zoom);
+  zoomRef.current = zoom;
+
+  const pinchRef = useRef<{
+    startDistance: number;
+    startZoom: number;
+    contentX: number;
+    contentY: number;
+  } | null>(null);
+  const pendingFocusRef = useRef<{ compartmentId?: string; nodeId?: string } | null>(
+    initialResolved.compartmentId ? { compartmentId: initialResolved.compartmentId } : null
+  );
 
   const activeWhiteboard = ANATOMICAL_WHITEBOARDS[activeBoardId];
 
-  // Keep zoomRef synced for real-time non-passive pinch-to-zoom math
-  useEffect(() => {
-    zoomRef.current = zoom;
-  }, [zoom]);
+  // Precompute incoming/outgoing map edges and matching real exam questions once
+  const edgesByNode = useMemo(() => {
+    const incoming: Record<string, CircuitEdge[]> = {};
+    const outgoing: Record<string, CircuitEdge[]> = {};
+    for (const edge of ALL_CIRCUIT_EDGES) {
+      if (!outgoing[edge.source]) outgoing[edge.source] = [];
+      outgoing[edge.source].push(edge);
+      if (!incoming[edge.target]) incoming[edge.target] = [];
+      incoming[edge.target].push(edge);
+    }
+    return { incoming, outgoing };
+  }, []);
 
-  // Native two-finger pinch-to-zoom for Android & touchscreens (non-passive touchmove)
+  const extraQuestionsByNode = useMemo(() => {
+    const map: Record<string, ExamQuestion[]> = {};
+    for (const node of ALL_CIRCUIT_NODES) {
+      map[node.id] = findMatchingQuestionsForNode(node, 3);
+    }
+    return map;
+  }, []);
+
+  // Native two-finger pinch-to-zoom on Android / touchscreens
   useEffect(() => {
     if (mode === 'modal' && !isOpen) return;
     const vp = viewportRef.current;
@@ -527,7 +486,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
       const t2 = e.touches[1];
       const dist = getTouchDistance(t1, t2);
       const ratio = dist / pinchRef.current.startDistance;
-      const nextZoom = Math.max(0.25, Math.min(1.6, pinchRef.current.startZoom * ratio));
+      const nextZoom = Math.max(0.5, Math.min(1.6, pinchRef.current.startZoom * ratio));
       const rect = vp.getBoundingClientRect();
       const midX = (t1.clientX + t2.clientX) / 2 - rect.left;
       const midY = (t1.clientY + t2.clientY) / 2 - rect.top;
@@ -562,50 +521,25 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     };
   }, [mode, isOpen]);
 
-  // Observe natural unscaled whiteboard height so zoomed wrapper scrolls accurately
+  // Observe natural board dimensions when zoomed (!== 1)
   useEffect(() => {
     if (mode === 'modal' && !isOpen) return;
     const el = boardContentRef.current;
     if (!el) return;
 
-    const updateHeight = () => {
-      const h = el.offsetHeight;
-      if (h > 200) setBoardNaturalHeight(h);
+    const updateSize = () => {
+      if (el.offsetHeight > 200) setBoardNaturalHeight(el.offsetHeight);
+      if (el.offsetWidth > 200) setBoardNaturalWidth(el.offsetWidth);
     };
-    updateHeight();
+    updateSize();
 
     if (typeof ResizeObserver !== 'undefined') {
-      const obs = new ResizeObserver(updateHeight);
+      const obs = new ResizeObserver(updateSize);
       obs.observe(el);
       return () => obs.disconnect();
     }
     return undefined;
-  }, [mode, isOpen, activeBoardId, activeSimByCompartment, knockedOutIds.size]);
-
-  // Fit whiteboard width nicely inside current viewport ("Vista d'Insieme")
-  const fitOverview = useCallback(() => {
-    const vp = viewportRef.current;
-    if (!vp) {
-      setZoom(0.75);
-      return;
-    }
-    const availableW = Math.max(280, vp.clientWidth - 20);
-    const ideal = Math.max(0.25, Math.min(1.0, availableW / WHITEBOARD_BASE_WIDTH));
-    const rounded = Math.round(ideal * 20) / 20;
-    setZoom(rounded);
-    vp.scrollTo({ left: 0, top: 0, behavior: 'smooth' });
-  }, []);
-
-  // Auto-fit when opening or switching board
-  useEffect(() => {
-    if (mode === 'modal' && !isOpen) return;
-    const timer = window.setTimeout(() => {
-      if (!pendingFocusRef.current) {
-        fitOverview();
-      }
-    }, 60);
-    return () => window.clearTimeout(timer);
-  }, [mode, isOpen, activeBoardId, fitOverview]);
+  }, [mode, isOpen, activeBoardId, studyMode, studyModeEpoch, activeSimByCompartment, knockedOutIds.size]);
 
   // Sync external initialChapterId / initialPathwayId
   useEffect(() => {
@@ -619,53 +553,37 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     }
   }, [mode, isOpen, initialChapterId, initialPathwayId]);
 
-  // Smooth fly-to a DOM element inside the scaled whiteboard
-  const flyToElement = useCallback(
-    (selector: string, targetZoom?: number) => {
-      const vp = viewportRef.current;
-      const boardEl = boardContentRef.current;
-      if (!vp || !boardEl) return;
+  // Smooth scroll to any element inside the viewport
+  const scrollToElement = useCallback((selector: string) => {
+    const vp = viewportRef.current;
+    const boardEl = boardContentRef.current;
+    if (!vp || !boardEl) return;
 
-      const nextZoom = targetZoom ?? zoom;
-      if (targetZoom && targetZoom !== zoom) {
-        setZoom(targetZoom);
-      }
+    window.setTimeout(() => {
+      const el = boardEl.querySelector(selector) as HTMLElement | null;
+      if (!el || !vp) return;
+      const vpRect = vp.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const targetTop = Math.max(0, vp.scrollTop + (elRect.top - vpRect.top) - 16);
+      vp.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }, 60);
+  }, []);
 
-      window.setTimeout(() => {
-        const el = boardEl.querySelector(selector) as HTMLElement | null;
-        if (!el || !vp) return;
-        const boardRect = boardEl.getBoundingClientRect();
-        const elRect = el.getBoundingClientRect();
-        // Relative offset in scaled viewport pixels
-        const relTop = elRect.top - boardRect.top;
-        const relLeft = elRect.left - boardRect.left;
-        const targetTop = Math.max(0, relTop - 28);
-        const targetLeft = Math.max(0, relLeft - Math.max(20, (vp.clientWidth - elRect.width) / 2));
-        vp.scrollTo({
-          top: targetTop,
-          left: nextZoom <= 0.85 ? 0 : targetLeft,
-          behavior: 'smooth'
-        });
-      }, 80);
-    },
-    [zoom]
-  );
-
-  // Execute pending fly-to after board switch
+  // Execute pending scroll after board switch
   useEffect(() => {
     if (mode === 'modal' && !isOpen) return;
     const pending = pendingFocusRef.current;
     if (!pending) return;
     const timer = window.setTimeout(() => {
       if (pending.nodeId) {
-        flyToElement(`[data-step-node="${pending.nodeId}"]`, Math.max(zoom, 0.85));
+        scrollToElement(`[data-step-node="${pending.nodeId}"]`);
       } else if (pending.compartmentId) {
-        flyToElement(`#${pending.compartmentId}`);
+        scrollToElement(`#${pending.compartmentId}`);
       }
       pendingFocusRef.current = null;
-    }, 110);
+    }, 90);
     return () => window.clearTimeout(timer);
-  }, [activeBoardId, mode, isOpen, flyToElement, zoom]);
+  }, [activeBoardId, mode, isOpen, scrollToElement]);
 
   // Close search dropdown on outside click
   useEffect(() => {
@@ -678,7 +596,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     return () => document.removeEventListener('mousedown', onOutside);
   }, []);
 
-  // Escape hierarchy: Lightbox -> Fullscreen Simulator -> Drawer -> Modal
+  // Escape hierarchy: Lightbox -> Fullscreen Simulator -> Modal
   useEffect(() => {
     if (mode !== 'modal' || !isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -688,15 +606,11 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
         return;
       }
       if (expandedSimulatorId) return;
-      if (selectedNodeId) {
-        setSelectedNodeId(null);
-        return;
-      }
       onClose?.();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode, isOpen, onClose, selectedNodeId, expandedSimulatorId, lightboxImage]);
+  }, [mode, isOpen, onClose, expandedSimulatorId, lightboxImage]);
 
   // Cleanup print attribute on unmount
   useEffect(() => {
@@ -705,7 +619,26 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     };
   }, []);
 
-  // All node IDs on active whiteboard
+  // Global Study Mode handler
+  const handleSelectStudyMode = useCallback((nextMode: StudyMode) => {
+    setStudyMode(nextMode);
+    setStudyModeEpoch((n) => n + 1);
+  }, []);
+
+  // Navigate from Section 0 Journey Map (handles both same-board scroll and cross-board jump)
+  const handleNavigateJourney = useCallback(
+    (boardId: MasterBoardId, compartmentId: string) => {
+      if (boardId !== activeBoardId) {
+        pendingFocusRef.current = { compartmentId };
+        setActiveBoardId(boardId);
+      } else {
+        scrollToElement(`#${compartmentId}`);
+      }
+    },
+    [activeBoardId, scrollToElement]
+  );
+
+  // All node IDs on active board
   const activeBoardNodeIds = useMemo(() => {
     const ids: string[] = [];
     for (const comp of activeWhiteboard.compartments) {
@@ -719,7 +652,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
 
   const activeBoardNodeIdSet = useMemo(() => new Set(activeBoardNodeIds), [activeBoardNodeIds]);
 
-  // Active Recall target keys (node expanded titles + [[...]] in bullet summaries & exam pearls)
+  // Active Recall target keys
   const recallTargetKeys = useMemo(() => {
     const keys: string[] = [];
     for (const comp of activeWhiteboard.compartments) {
@@ -769,7 +702,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     if (knockedOutIds.size === 0) {
       return {
         nodeStates: {} as Record<string, NodeSimulationState>,
-        edgeStates: {} as Record<string, EdgeSimulationState>
+        edgeStates: {} as Record<string, unknown>
       };
     }
     return computeKnockoutPropagation(knockedOutIds, ALL_CIRCUIT_EDGES);
@@ -828,64 +761,46 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
     }).slice(0, 12);
   }, [searchQuery]);
 
-  // Selected node & connections for Inspector Drawer
-  const selectedNode = useMemo(
-    () => (selectedNodeId ? ALL_CIRCUIT_NODE_MAP[selectedNodeId] ?? null : null),
-    [selectedNodeId]
-  );
-
-  const selectedNodeConnections = useMemo(() => {
-    if (!selectedNode) return { incoming: [] as CircuitEdge[], outgoing: [] as CircuitEdge[] };
-    return {
-      incoming: ALL_CIRCUIT_EDGES.filter((e) => e.target === selectedNode.id),
-      outgoing: ALL_CIRCUIT_EDGES.filter((e) => e.source === selectedNode.id)
-    };
-  }, [selectedNode]);
-
-  const selectedNodeQuestions = useMemo(() => {
-    if (!selectedNode) return [];
-    return findMatchingQuestionsForNode(selectedNode, 6);
-  }, [selectedNode]);
-
-  // Jump to any node across both whiteboards
+  // Jump to any node across both boards
   const jumpToNode = useCallback(
-    (node: CircuitNode, openTab?: InspectorTab) => {
+    (node: CircuitNode) => {
       const loc = findNodeInAnatomicalWhiteboards(node.id);
       if (loc && loc.boardId !== activeBoardId) {
         pendingFocusRef.current = { nodeId: node.id };
         setActiveBoardId(loc.boardId);
       } else {
-        flyToElement(`[data-step-node="${node.id}"]`, Math.max(zoom, 0.85));
+        scrollToElement(`[data-step-node="${node.id}"]`);
       }
       setHighlightedNodeId(node.id);
       window.setTimeout(() => {
         setHighlightedNodeId((curr) => (curr === node.id ? null : curr));
       }, 2400);
-      setSelectedNodeId(node.id);
-      if (openTab) setInspectorTab(openTab);
       setSearchQuery('');
       setIsSearchOpen(false);
     },
-    [activeBoardId, flyToElement, zoom]
+    [activeBoardId, scrollToElement]
   );
 
-  // Switch Whiteboard
+  // Switch Board
   const handleSwitchBoard = useCallback((boardId: MasterBoardId) => {
     setActiveBoardId(boardId);
     setRevealedRecallKeys(new Set());
+    if (viewportRef.current) {
+      viewportRef.current.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+    }
   }, []);
 
-  // Zoom controls (supports 25%–160% for phone overview & close-up)
+  // Zoom controls (50%–160%; default 100% responsive)
   const adjustZoom = useCallback((delta: number) => {
     setZoom((prev) => {
       const next = Math.round((prev + delta) * 20) / 20;
-      return Math.max(0.25, Math.min(1.6, next));
+      return Math.max(0.5, Math.min(1.6, next));
     });
   }, []);
 
-  // Drag-to-pan handlers (mouse only — Android/touch uses native 1-finger momentum scroll + 2-finger pinch)
+  // Desktop drag-to-pan only when zoomed (!== 1)
   const handleCanvasPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch' || e.button !== 0) return;
+    if (zoom === 1 || e.pointerType === 'touch' || e.button !== 0) return;
     const target = e.target as HTMLElement;
     if (
       target.closest(
@@ -987,171 +902,58 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
   // Early return strictly AFTER all hooks
   if (mode === 'modal' && !isOpen) return null;
 
-  const isDrawerOpen = Boolean(selectedNode);
+  // Responsive parallel branch grid classes (collapses cleanly to 1 col on phone, 2 on tablet, multi-col on desktop)
+  const getResponsiveBranchGridClass = (branches: ConceptBranch[]) => {
+    if (branches.length === 2) return 'grid-cols-1 lg:grid-cols-2';
+    if (branches.length === 3) return 'grid-cols-1 lg:grid-cols-3';
+    return 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4';
+  };
 
-  // Reusable Concept-Map Node Card renderer
-  const renderConceptNodeCard = (nodeId: string, compact = false) => {
+  // Helper to render a StepAccordionCard for a given nodeId
+  const renderStepCard = (nodeId: string, compact = false) => {
     const node = ALL_CIRCUIT_NODE_MAP[nodeId];
     const step = MASTER_STEP_BY_NODE_ID[nodeId];
-    if (!node || !step) return null;
+    const enrichment = STEP_STUDY_ENRICHMENTS[nodeId];
+    if (!node || !step || !enrichment) return null;
 
-    const simState: NodeSimulationState = simulation.nodeStates[node.id] || 'normal';
-    const isSelected = selectedNodeId === node.id;
-    const isHighlighted = highlightedNodeId === node.id;
     const recallKey = `node:${node.id}`;
-    const isTitleMasked = activeRecallMode && !revealedRecallKeys.has(recallKey);
-
-    let cardClass =
-      'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-600';
-    if (simState === 'knocked-out') {
-      cardClass = 'border-rose-500 bg-rose-50/90 dark:bg-rose-950/45';
-    } else if (simState === 'signal-cut') {
-      cardClass =
-        'border-dashed border-amber-500 bg-amber-50/60 dark:bg-amber-950/25 opacity-90';
-    } else if (simState === 'hyperactive') {
-      cardClass = 'border-purple-500 bg-purple-50/75 dark:bg-purple-950/35';
-    } else if (isSelected || isHighlighted) {
-      cardClass =
-        'border-emerald-500 dark:border-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/30 ring-2 ring-emerald-500/30';
-    }
-
     return (
-      <article
+      <StepAccordionCard
         key={node.id}
-        data-step-node={node.id}
-        data-canvas-no-pan="true"
-        className={`atlas-step-card rounded-xl border ${compact ? 'p-3' : 'p-3.5'} transition-all shadow-2xs flex flex-col gap-2 ${cardClass}`}
-      >
-        {/* Top Row: Step # + SVG Cell Drawing + Quick Actions */}
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-11 h-11 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center p-1 shrink-0">
-              <BioCellIllustration
-                type={getIllustrationTypeForNode(node.id, node.category)}
-                className="w-full h-full"
-              />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[11px] font-mono font-bold text-slate-600 dark:text-slate-400 tabular-nums">
-                Passo {step.stepNumber} · Cap. {node.manualLink.chapterRoman}
-              </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                {step.compartment}
-              </div>
-            </div>
-          </div>
-
-          <div className="atlas-no-print flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={() => toggleKnockout(node.id)}
-              title={knockedOutIds.has(node.id) ? 'Ripristina KO' : 'Simula mutazione/blocco KO'}
-              className={`p-1.5 rounded-lg border text-[11px] font-bold transition-colors cursor-pointer ${
-                knockedOutIds.has(node.id)
-                  ? 'bg-rose-600 text-white border-rose-600 hover:bg-rose-700'
-                  : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-rose-400 hover:text-rose-600'
-              }`}
-            >
-              {knockedOutIds.has(node.id) ? (
-                <ZapOff className="w-3.5 h-3.5" />
-              ) : (
-                <Zap className="w-3.5 h-3.5" />
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedNodeId(node.id);
-                setInspectorTab('mechanism');
-              }}
-              title="Apri scheda completa, farmaci e quiz reali"
-              className="px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 text-[11px] font-bold text-slate-700 dark:text-slate-200 transition-colors cursor-pointer whitespace-nowrap flex items-center gap-0.5"
-            >
-              <span>Scheda</span>
-              <ChevronRight className="w-3 h-3" />
-            </button>
-          </div>
-        </div>
-
-        {/* KO / Signal-cut / Hyperactive Dual-Coded Banner */}
-        {simState !== 'normal' && (
-          <div
-            className={`flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase leading-snug ${
-              simState === 'knocked-out'
-                ? 'text-rose-700 dark:text-rose-300'
-                : simState === 'signal-cut'
-                  ? 'text-amber-800 dark:text-amber-300'
-                  : 'text-purple-700 dark:text-purple-300'
-            }`}
-          >
-            {simState === 'knocked-out' && (
-              <>
-                <ZapOff className="w-3.5 h-3.5 shrink-0" />
-                <span>KO ATTIVO · {node.knockout.clinicalSyndrome}</span>
-              </>
-            )}
-            {simState === 'signal-cut' && (
-              <>
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                <span>SEGNALE INTERROTTO A VALLE</span>
-              </>
-            )}
-            {simState === 'hyperactive' && (
-              <>
-                <Activity className="w-3.5 h-3.5 shrink-0" />
-                <span>IPERATTIVAZIONE (FRENO BLOCCATO)</span>
-              </>
-            )}
-          </div>
-        )}
-
-        {/* Expanded Acronym Title (NEVER truncated) */}
-        {isTitleMasked ? (
-          <>
-            <button
-              type="button"
-              onClick={() => toggleRecallKey(recallKey)}
-              className="atlas-no-print bio-recall-chip inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/60 dark:hover:bg-amber-800/70 text-amber-950 dark:text-amber-100 border border-amber-400 dark:border-amber-600 text-xs font-bold cursor-pointer text-left"
-            >
-              <Eye className="w-3.5 h-3.5 shrink-0" />
-              <span>??? · Svela sigla e nome (Passo {step.stepNumber})</span>
-            </button>
-            <h4 className="hidden print:block text-sm font-black text-slate-900 leading-snug">
-              {step.expandedTitle}
-            </h4>
-          </>
-        ) : (
-          <h4
-            onClick={activeRecallMode ? () => toggleRecallKey(recallKey) : undefined}
-            className={`text-[13.5px] font-black text-slate-900 dark:text-slate-50 leading-snug ${
-              activeRecallMode ? 'cursor-pointer' : ''
-            }`}
-          >
-            {step.expandedTitle}
-          </h4>
-        )}
-
-        {/* Full Unwrapped Function & Goal */}
-        <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-          {step.roleAndGoal}
-        </p>
-      </article>
+        node={node}
+        step={step}
+        enrichment={enrichment}
+        simState={simulation.nodeStates[node.id] || 'normal'}
+        isKnockedOut={knockedOutIds.has(node.id)}
+        isHighlighted={highlightedNodeId === node.id}
+        activeRecallMode={activeRecallMode}
+        isTitleRevealed={revealedRecallKeys.has(recallKey)}
+        onToggleTitleReveal={() => toggleRecallKey(recallKey)}
+        studyMode={studyMode}
+        studyModeEpoch={studyModeEpoch}
+        incomingEdges={edgesByNode.incoming[node.id] || []}
+        outgoingEdges={edgesByNode.outgoing[node.id] || []}
+        nodeMap={ALL_CIRCUIT_NODE_MAP}
+        stepByNodeId={MASTER_STEP_BY_NODE_ID}
+        extraExamQuestions={extraQuestionsByNode[node.id] || []}
+        isSplitModeActive={isSplitModeActive}
+        canRequestSplit={mode === 'modal'}
+        onToggleKnockout={toggleKnockout}
+        onJumpToNode={jumpToNode}
+        onNavigateToManual={onNavigateToManual}
+        compact={compact}
+      />
     );
   };
 
-  // Determine parallel branch grid classes based on branch count
-  const getBranchGridClass = (branches: ConceptBranch[]) => {
-    if (branches.length === 2) return 'grid-cols-2';
-    if (branches.length === 3) return 'grid-cols-3';
-    return 'grid-cols-4';
-  };
+  const isScaled = Math.abs(zoom - 1) > 0.005;
 
   const shellContent = (
     <div className="master-atlas-print-root flex flex-col w-full h-full bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-hidden">
-      {/* 1. ULTRA-MINIMAL SINGLE-ROW TOP BAR (~42px, Hidden in PDF Print) */}
-      <div className="atlas-no-print shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-1 flex flex-col gap-1 z-20">
-        <div className="flex items-center justify-between gap-1.5 min-h-[34px]">
-          {/* Left: Back to Manual + Compact 2-Board Switcher + Quick Compartment Select */}
+      {/* 1. COMPACT STICKY TOP BAR + BARRA GLOBALE "MODALITÀ STUDIO" (Hidden in PDF Print) */}
+      <div className="atlas-no-print shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-2 sm:px-3 py-1.5 flex flex-col gap-1.5 z-20">
+        {/* Row 1: Navigation, Board Switcher, Search & Utilities */}
+        <div className="flex items-center justify-between gap-1.5 min-h-[32px]">
           <div className="flex items-center gap-1.5 min-w-0">
             {mode === 'modal' && onClose && (
               <button
@@ -1201,19 +1003,20 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
               </button>
             </div>
 
-            {/* Compact Jump-to-Compartment Dropdown (saves an entire toolbar row) */}
+            {/* Jump-to-Section Dropdown */}
             <select
               defaultValue=""
-              aria-label="Salta a un compartimento anatomico"
+              aria-label="Salta a una sezione"
               onChange={(e) => {
                 if (e.target.value) {
-                  flyToElement(`#${e.target.value}`);
+                  scrollToElement(`#${e.target.value}`);
                   e.target.value = '';
                 }
               }}
               className="hidden sm:block max-w-[175px] bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 text-[11px] font-semibold px-2 py-1 rounded-md border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-1 focus:ring-emerald-500 cursor-pointer truncate"
             >
-              <option value="">Vai a compartimento…</option>
+              <option value="">Vai a sezione…</option>
+              <option value="section-0-overview">0. Panoramica & Mappa</option>
               {activeWhiteboard.compartments.map((comp) => (
                 <option key={comp.id} value={comp.id}>
                   {comp.shortNavLabel}
@@ -1222,7 +1025,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
             </select>
           </div>
 
-          {/* Right: Compact Search Popover · Zoom · Ripasso · KO · PDF · 50/50 */}
+          {/* Right Controls: Search · Zoom · Active Recall · KO · PDF · 50/50 */}
           <div className="flex items-center gap-1 shrink-0">
             {/* Collapsible Search Popover */}
             <div ref={searchBoxRef} className="relative shrink-0">
@@ -1250,7 +1053,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Cerca sigla, cellula, gene, farmaco..."
-                      aria-label="Cerca tra i 58 nodi della mappa"
+                      aria-label="Cerca tra i 58 passi"
                       className="w-full pl-8 pr-7 py-1.5 text-xs bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
                     />
                     {searchQuery && (
@@ -1265,19 +1068,28 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
                     )}
                   </div>
 
-                  {/* Quick compartment shortcuts on mobile inside popover */}
                   {!searchQuery.trim() && (
                     <div className="pt-1 space-y-1">
                       <div className="text-[10px] font-mono uppercase font-bold text-slate-500 px-1">
-                        Salta al compartimento
+                        Salta alla sezione
                       </div>
                       <div className="flex flex-wrap gap-1">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            scrollToElement('#section-0-overview');
+                            setIsSearchOpen(false);
+                          }}
+                          className="px-2 py-1 rounded-md text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 cursor-pointer"
+                        >
+                          0. Panoramica
+                        </button>
                         {activeWhiteboard.compartments.map((comp) => (
                           <button
                             key={comp.id}
                             type="button"
                             onClick={() => {
-                              flyToElement(`#${comp.id}`);
+                              scrollToElement(`#${comp.id}`);
                               setIsSearchOpen(false);
                             }}
                             className="px-2 py-1 rounded-md text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer"
@@ -1293,7 +1105,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
                     <div className="max-h-72 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
                       {searchResults.length === 0 ? (
                         <div className="px-2 py-3 text-xs text-slate-500 text-center">
-                          Nessun nodo trovato per "{searchQuery}"
+                          Nessun passo trovato per "{searchQuery}"
                         </div>
                       ) : (
                         searchResults.map((node) => {
@@ -1308,8 +1120,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
                             >
                               <div className="flex items-center justify-between gap-2">
                                 <span className="font-mono font-bold text-[10.5px] text-emerald-700 dark:text-emerald-400">
-                                  {loc?.boardId === 'immunology' ? 'Tav. 1' : 'Tav. 2'} · Passo{' '}
-                                  {step?.stepNumber ?? '—'}
+                                  {loc?.boardId === 'immunology' ? 'Immunologia' : 'Immunopatologia'}
                                 </span>
                                 <span className="text-[10px] font-mono text-slate-500">
                                   Cap. {node.manualLink.chapterRoman}
@@ -1319,7 +1130,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
                                 {step?.expandedTitle || node.label}
                               </span>
                               <span className="text-[11px] text-rose-700 dark:text-rose-400 leading-snug">
-                                KO: {node.knockout.clinicalSyndrome}
+                                Clinica: {node.knockout.clinicalSyndrome}
                               </span>
                             </button>
                           );
@@ -1331,12 +1142,12 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
               )}
             </div>
 
-            {/* Compact Zoom Cluster (-/+ hidden on narrow phones where 2-finger pinch is used) */}
+            {/* Compact Zoom Cluster */}
             <div className="flex items-center bg-slate-100 dark:bg-slate-800 rounded-md border border-slate-200 dark:border-slate-700 p-0.5 shrink-0">
               <button
                 type="button"
                 onClick={() => adjustZoom(-0.1)}
-                disabled={zoom <= 0.25}
+                disabled={zoom <= 0.5}
                 title="Riduci zoom"
                 aria-label="Riduci zoom"
                 className="hidden sm:inline-flex p-1 rounded text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-900 disabled:opacity-40 cursor-pointer"
@@ -1346,7 +1157,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
               <button
                 type="button"
                 onClick={() => setZoom(1)}
-                title="Imposta zoom 100%"
+                title="Ripristina zoom 100%"
                 className="px-1.5 py-0.5 text-[10.5px] font-mono font-bold tabular-nums text-slate-800 dark:text-slate-100 hover:bg-white dark:hover:bg-slate-900 rounded cursor-pointer"
               >
                 {Math.round(zoom * 100)}%
@@ -1361,23 +1172,14 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
-              <button
-                type="button"
-                onClick={fitOverview}
-                title="Vista d'Insieme (adatta alla larghezza)"
-                aria-label="Vista d'Insieme"
-                className="p-1 rounded text-indigo-700 dark:text-indigo-300 hover:bg-white dark:hover:bg-slate-900 cursor-pointer"
-              >
-                <Crosshair className="w-3.5 h-3.5" />
-              </button>
             </div>
 
-            {/* Ripasso Attivo Toggle */}
+            {/* Ripasso Attivo (Cloze Masking) */}
             <button
               type="button"
               onClick={() => setActiveRecallMode((prev) => !prev)}
-              title="Ripasso Attivo: oscura etichette e parole chiave"
-              aria-label="Ripasso Attivo"
+              title="Oscura etichette e parole chiave per ripetere ad alta voce"
+              aria-label="Oscura parole chiave"
               className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-bold border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 activeRecallMode
                   ? 'bg-amber-500 hover:bg-amber-600 text-slate-950 border-amber-500'
@@ -1385,7 +1187,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
               }`}
             >
               {activeRecallMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-              <span className="hidden lg:inline">Ripasso</span>
+              <span className="hidden lg:inline">Oscura</span>
             </button>
 
             {knockedOutIds.size > 0 && (
@@ -1430,11 +1232,74 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
           </div>
         </div>
 
-        {/* Ultra-compact Active Recall strip (only shown when Ripasso Attivo is ON) */}
+        {/* Row 2: BARRA GLOBALE "MODALITÀ STUDIO" (Sempre visibile e comoda anche su mobile) */}
+        <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100 dark:border-slate-800/80">
+          <span className="hidden md:inline text-[11px] font-bold text-slate-500 dark:text-slate-400 whitespace-nowrap shrink-0">
+            Modalità Studio:
+          </span>
+
+          <div
+            role="group"
+            aria-label="Modalità Studio Globale"
+            className="grid grid-cols-3 sm:flex sm:items-center gap-1 w-full sm:w-auto bg-slate-100 dark:bg-slate-800/90 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700"
+          >
+            <button
+              type="button"
+              aria-pressed={studyMode === 'base'}
+              onClick={() => handleSelectStudyMode('base')}
+              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                studyMode === 'base'
+                  ? 'bg-white dark:bg-slate-900 text-emerald-800 dark:text-emerald-300 shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              <span aria-hidden="true">🧭</span>
+              <span className="sm:hidden">1ª Passata</span>
+              <span className="hidden sm:inline">1ª Passata (Solo Base)</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={studyMode === 'expanded'}
+              onClick={() => handleSelectStudyMode('expanded')}
+              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                studyMode === 'expanded'
+                  ? 'bg-white dark:bg-slate-900 text-indigo-800 dark:text-indigo-300 shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              <span aria-hidden="true">🔬</span>
+              <span>Tutto Espanso</span>
+            </button>
+
+            <button
+              type="button"
+              aria-pressed={studyMode === 'review'}
+              onClick={() => handleSelectStudyMode('review')}
+              className={`inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-1.5 sm:py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap cursor-pointer ${
+                studyMode === 'review'
+                  ? 'bg-amber-500 text-slate-950 shadow-2xs'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              <span aria-hidden="true">⚡</span>
+              <span className="sm:hidden">Orale & Quiz</span>
+              <span className="hidden sm:inline">Ripasso & Orale</span>
+            </button>
+          </div>
+
+          <span className="hidden lg:inline text-[11px] text-slate-500 dark:text-slate-400 truncate">
+            {studyMode === 'base' && 'Solo introduzioni, ponti narrativi e fisiologia essenziale'}
+            {studyMode === 'expanded' && 'Aperti Meccanismo, Clinica e Farmaci su tutte le card'}
+            {studyMode === 'review' && 'Quiz aperti + Perle per l’Esame Orale in evidenza'}
+          </span>
+        </div>
+
+        {/* Optional Active Recall Cloze Strip */}
         {activeRecallMode && (
           <div className="flex items-center justify-between gap-2 px-2 py-1 rounded bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 text-[11px]">
             <span className="font-mono font-bold tabular-nums text-amber-950 dark:text-amber-200">
-              Ripasso Attivo · Svelate {revealedRecallCount}/{recallTargetKeys.length}
+              Etichette oscurate · Svelate {revealedRecallCount}/{recallTargetKeys.length}
             </span>
             <div className="flex items-center gap-1 shrink-0">
               <button
@@ -1456,848 +1321,415 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
         )}
       </div>
 
-      {/* 2. MAIN WORKSPACE: FULL-BLEED ZOOMABLE 2D ANATOMICAL WHITEBOARD + 4-TAB INSPECTOR DRAWER */}
-      <div className="flex-1 flex min-h-0 relative overflow-hidden">
-        {/* ZOOMABLE & TOUCH-PINCHABLE WHITEBOARD VIEWPORT */}
+      {/* 2. MAIN WORKSPACE: RESPONSIVE MOBILE-FIRST GUIDED STUDY CANVAS (NO SIDE DRAWER!) */}
+      <div
+        ref={viewportRef}
+        onPointerDown={handleCanvasPointerDown}
+        onPointerMove={handleCanvasPointerMove}
+        onPointerUp={handleCanvasPointerUp}
+        onPointerCancel={handleCanvasPointerUp}
+        onWheel={handleCanvasWheel}
+        style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'contain' }}
+        className={`master-atlas-scroll-body bio-circuit-board flex-1 overflow-auto custom-scrollbar p-2.5 sm:p-4 lg:p-5 ${
+          zoom !== 1 ? (isDraggingPan ? 'cursor-grabbing select-none' : 'cursor-grab') : ''
+        }`}
+      >
+        {/* Outer Zoom Sizer (only constrains size when user actively pinches/zooms away from 100%) */}
         <div
-          ref={viewportRef}
-          onPointerDown={handleCanvasPointerDown}
-          onPointerMove={handleCanvasPointerMove}
-          onPointerUp={handleCanvasPointerUp}
-          onPointerCancel={handleCanvasPointerUp}
-          onWheel={handleCanvasWheel}
-          style={{ touchAction: 'pan-x pan-y', overscrollBehavior: 'contain' }}
-          className={`master-atlas-scroll-body bio-circuit-board flex-1 overflow-auto custom-scrollbar p-1.5 sm:p-2.5 ${
-            isDraggingPan ? 'cursor-grabbing select-none' : 'cursor-grab'
-          }`}
+          className="atlas-zoom-sizer mx-auto relative w-full max-w-[1440px]"
+          style={
+            isScaled
+              ? {
+                  width: `${Math.round(boardNaturalWidth * zoom)}px`,
+                  height: `${Math.round(boardNaturalHeight * zoom)}px`,
+                  maxWidth: 'none'
+                }
+              : undefined
+          }
         >
-          {/* Sized outer box matching scaled whiteboard dimensions (prevents dead scroll space & clipping) */}
           <div
-            className="atlas-zoom-sizer mx-auto relative"
-            style={{
-              width: `${Math.round(WHITEBOARD_BASE_WIDTH * zoom)}px`,
-              height: `${Math.round(boardNaturalHeight * zoom)}px`
-            }}
-          >
-            {/* Unscaled spacious 2D whiteboard surface transformed cleanly from top-left */}
-            <div
-              ref={boardContentRef}
-              className="atlas-whiteboard-surface space-y-5 pb-10"
-              style={{
-                width: `${WHITEBOARD_BASE_WIDTH}px`,
-                transform: `scale(${zoom})`,
-                transformOrigin: 'top left',
-                willChange: 'transform'
-              }}
-            >
-              {/* WHISPER-THIN 1-LINE ON-SCREEN LEGEND (replaces massive 260px header card) */}
-              <div className="atlas-no-print flex items-center justify-between gap-4 px-2 pt-0.5 text-xs font-semibold text-slate-600 dark:text-slate-400">
-                <div className="flex items-center gap-4 flex-wrap">
-                  <span className="font-mono font-bold text-slate-900 dark:text-slate-100">
-                    {activeWhiteboard.chaptersRange}
-                  </span>
-                  <span className="text-emerald-800 dark:text-emerald-300">
-                    — Verde ↓ Attiva
-                  </span>
-                  <span className="text-rose-800 dark:text-rose-300">
-                    — Rosso ⊣ Inibisce
-                  </span>
-                  <span className="text-purple-800 dark:text-purple-300">
-                    — Viola ⇣ Ponte
-                  </span>
-                </div>
-                <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
-                  Pizzica con 2 dita su Android · Ctrl + Rotella su desktop
-                </span>
-              </div>
-
-              {/* PRINT-ONLY FULL ACADEMIC HEADER (zero vertical space on screen!) */}
-              <header className="atlas-board-header hidden print:block bg-white border border-slate-300 rounded-xl p-5">
-                <div className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
-                  {activeWhiteboard.chaptersRange}
-                </div>
-                <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-1">
-                  {activeWhiteboard.title}
-                </h1>
-                <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
-                  {activeWhiteboard.subtitle}
-                </p>
-              </header>
-
-              {/* KNOCK-OUT CLINICAL FAULT BANNER (shown when any KO active on this board) */}
-              {activeBoardKoNodes.length > 0 && (
-                <section
-                  data-canvas-no-pan="true"
-                  className="atlas-no-print bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-400 dark:border-rose-700 rounded-2xl p-4 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-center gap-2 text-rose-900 dark:text-rose-200">
-                      <ShieldAlert className="w-5 h-5 shrink-0" />
-                      <h3 className="text-sm font-black">
-                        Simulatore Guasto / Knock-Out Attivo ({activeBoardKoNodes.length}{' '}
-                        {activeBoardKoNodes.length === 1 ? 'nodo bloccato' : 'nodi bloccati'})
-                      </h3>
-                    </div>
-                    <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-rose-800 dark:text-rose-300">
-                      {activeBoardDownstreamStats.signalCut > 0 && (
-                        <span>Nodi a valle interrotti: {activeBoardDownstreamStats.signalCut}</span>
-                      )}
-                      {activeBoardDownstreamStats.hyperactive > 0 && (
-                        <span>Iperattivati: {activeBoardDownstreamStats.hyperactive}</span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={resetAllKnockouts}
-                        className="underline font-bold cursor-pointer"
-                      >
-                        Ripristina tutto
-                      </button>
-                    </div>
-                  </div>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {activeBoardKoNodes.map((koNode) => (
-                      <button
-                        key={koNode.id}
-                        type="button"
-                        onClick={() => jumpToNode(koNode, 'clinical')}
-                        className="text-left p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-rose-500 transition-colors cursor-pointer"
-                      >
-                        <div className="text-[11px] font-mono font-bold text-rose-700 dark:text-rose-400">
-                          KO {koNode.code} · {koNode.knockout.geneOrTarget}
-                        </div>
-                        <div className="text-xs font-black text-slate-900 dark:text-slate-100 mt-0.5 leading-snug">
-                          {koNode.knockout.clinicalSyndrome}
-                        </div>
-                        <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
-                          {koNode.knockout.downstreamShortCircuit}
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              )}
-
-              {/* ANATOMICAL COMPARTMENTS */}
-              {activeWhiteboard.compartments.map((comp) => {
-                const tone = TONE_STYLES[comp.tone];
-                const activeSimId =
-                  activeSimByCompartment[comp.id] || comp.defaultSimulatorId;
-
-                return (
-                  <React.Fragment key={comp.id}>
-                    <section
-                      id={comp.id}
-                      className={`atlas-band-section rounded-3xl border-2 ${tone.outerBorder} bg-white/95 dark:bg-slate-900/95 shadow-sm overflow-hidden`}
-                    >
-                      {/* A. SVG ANATOMICAL COMPARTMENT VISUAL HEADER */}
-                      <AnatomicalBackdropSvg type={comp.backdrop} />
-
-                      {/* B. COMPARTMENT HERO: Title + Scientific Illustrations + Riassuntino Schematico */}
-                      <div
-                        className={`px-6 py-5 border-b ${tone.outerBorder} ${tone.headerBg} grid grid-cols-12 gap-5 items-stretch`}
-                      >
-                        {/* Left 7 columns: Compartment Identity + High-Res Scientific Artwork */}
-                        <div className="col-span-7 flex flex-col justify-between gap-4">
-                          <div>
-                            <div className="flex items-center justify-between gap-2 flex-wrap">
-                              <span
-                                className={`text-[11.5px] font-mono font-bold uppercase tracking-wider ${tone.kicker}`}
-                              >
-                                {comp.anatomyZoneLabel}
-                              </span>
-                              <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
-                                {comp.chaptersLabel}
-                              </span>
-                            </div>
-                            <h2 className="text-xl font-black text-slate-900 dark:text-slate-50 mt-1 leading-snug">
-                              {comp.title}
-                            </h2>
-                            <p className="text-[13.5px] text-slate-700 dark:text-slate-300 mt-1.5 leading-relaxed">
-                              <strong className="text-slate-900 dark:text-slate-100">
-                                Obiettivo fisiologico:
-                              </strong>{' '}
-                              {comp.objective}
-                            </p>
-                          </div>
-
-                          {/* High-Resolution Scientific Illustrations Row */}
-                          <div
-                            className={`grid ${comp.secondaryImage ? 'grid-cols-2' : 'grid-cols-1 max-w-xl'} gap-3`}
-                          >
-                            <ScientificFigureCard
-                              imageKey={comp.primaryImage}
-                              caption={comp.primaryImageCaption}
-                              onZoomImage={(src, caption) => setLightboxImage({ src, caption })}
-                            />
-                            {comp.secondaryImage && comp.secondaryImageCaption && (
-                              <ScientificFigureCard
-                                imageKey={comp.secondaryImage}
-                                caption={comp.secondaryImageCaption}
-                                onZoomImage={(src, caption) => setLightboxImage({ src, caption })}
-                              />
-                            )}
-                          </div>
-                        </div>
-
-                        {/* Right 5 columns: Riassuntino Schematico a Punti + Perla d'Esame */}
-                        <div className="col-span-5 flex flex-col gap-3">
-                          <div className="atlas-mnemonic-box flex-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-4 flex flex-col justify-between gap-3">
-                            <div className="space-y-2.5">
-                              <div className="flex items-center gap-1.5 text-xs font-black uppercase tracking-wide text-slate-900 dark:text-slate-100">
-                                <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                                <span>Riassuntino Schematico del Compartimento</span>
-                              </div>
-                              <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-800 dark:text-slate-200">
-                                {comp.bulletSummary.map((bullet, bIdx) => (
-                                  <li key={bIdx} className="flex items-start gap-2">
-                                    <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
-                                      {bIdx + 1}.
-                                    </span>
-                                    <span>
-                                      {renderRecallProse(bullet, `bullet:${comp.id}:${bIdx}`)}
-                                    </span>
-                                  </li>
-                                ))}
-                              </ul>
-                            </div>
-
-                            {/* Perla da Esame Orale */}
-                            <div className="rounded-xl bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 p-3 space-y-1">
-                              <div className="flex items-center gap-1.5 text-[11.5px] font-black text-amber-950 dark:text-amber-200">
-                                <Lightbulb className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-                                <span>Perla per l’Esame Orale</span>
-                              </div>
-                              <p className="text-xs leading-relaxed text-amber-950 dark:text-amber-100">
-                                {renderRecallProse(comp.examPearl, `pearl:${comp.id}`)}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* C. ORGANIC BRANCHING CONCEPT TREE + LIVE INTERACTIVE SCHEME PREVIEW */}
-                      <div className="p-6 space-y-6">
-                        {/* Optional Horizontal Hub Chain (e.g., Lymph Node Immunological Synapse 3 Signals) */}
-                        {comp.hubNodeIds && comp.hubNodeIds.length > 0 && (
-                          <div>
-                            <div className="flex items-stretch gap-2">
-                              {comp.hubNodeIds.map((hubId, idx) => (
-                                <React.Fragment key={hubId}>
-                                  <div className="flex-1 min-w-0">
-                                    {renderConceptNodeCard(hubId, true)}
-                                  </div>
-                                  {idx < comp.hubNodeIds!.length - 1 && (
-                                    <div className="flex items-center justify-center shrink-0 px-0.5 text-emerald-600 dark:text-emerald-400">
-                                      <ArrowRight className="w-5 h-5" />
-                                    </div>
-                                  )}
-                                </React.Fragment>
-                              ))}
-                            </div>
-                            <MultiBranchForkSvg
-                              branchCount={comp.branches.length}
-                              label={comp.hubBranchingLabel}
-                            />
-                          </div>
-                        )}
-
-                        {/* Parallel Organic Branches Grid */}
-                        <div className={`grid ${getBranchGridClass(comp.branches)} gap-4 items-start`}>
-                          {comp.branches.map((branch) => {
-                            const bTone = TONE_STYLES[branch.accent];
-                            return (
-                              <div
-                                key={branch.id}
-                                className={`rounded-2xl border ${bTone.branchBorder} bg-slate-50/65 dark:bg-slate-950/45 overflow-hidden flex flex-col`}
-                              >
-                                <div
-                                  className={`px-3.5 py-2.5 border-b ${bTone.branchBorder} ${bTone.branchHeader}`}
-                                >
-                                  <h3 className="text-xs font-black leading-snug">
-                                    {branch.title}
-                                  </h3>
-                                  <p className="text-[11px] opacity-85 mt-0.5 leading-snug">
-                                    {branch.subtitle}
-                                  </p>
-                                </div>
-
-                                <div className="p-3 flex flex-col">
-                                  {branch.nodeIds.map((nodeId, nIdx) => {
-                                    const step = MASTER_STEP_BY_NODE_ID[nodeId];
-                                    const simState: NodeSimulationState =
-                                      simulation.nodeStates[nodeId] || 'normal';
-                                    const isCut =
-                                      simState === 'knocked-out' || simState === 'signal-cut';
-                                    const hasNext = nIdx < branch.nodeIds.length - 1;
-                                    const customArrow = branch.stepArrows?.[nodeId];
-                                    const arrowLabel =
-                                      customArrow?.label ||
-                                      (hasNext ? step?.arrowToNext : undefined);
-                                    const arrowType =
-                                      customArrow?.type || step?.arrowType || 'activates';
-
-                                    return (
-                                      <React.Fragment key={nodeId}>
-                                        {renderConceptNodeCard(nodeId)}
-                                        {hasNext && arrowLabel && (
-                                          <BranchArrow
-                                            label={arrowLabel}
-                                            type={arrowType}
-                                            isCut={isCut}
-                                          />
-                                        )}
-                                      </React.Fragment>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-
-                        {/* D. EXPLICIT LARGE LIVE INTERACTIVE CHAPTER VISUAL SIMULATOR PREVIEW */}
-                        <LiveSimulatorPreviewFrame
-                          compartmentTitle={comp.shortNavLabel}
-                          simulatorIds={comp.embeddedSimulators}
-                          activeSimId={activeSimId}
-                          onSelectSim={(simId) =>
-                            setActiveSimByCompartment((prev) => ({
-                              ...prev,
-                              [comp.id]: simId
-                            }))
-                          }
-                          onExpandFullscreen={(simId) => setExpandedSimulatorId(simId)}
-                        />
-                      </div>
-                    </section>
-
-                    {/* ANATOMICAL BRIDGE ARROW TO NEXT COMPARTMENT */}
-                    {comp.bridgeToNext && (
-                      <BranchArrow
-                        label={comp.bridgeToNext.label}
-                        type={comp.bridgeToNext.type}
-                        large
-                      />
-                    )}
-                  </React.Fragment>
-                );
-              })}
-
-              {/* BOTTOM CROSS-LINK TO THE OTHER WHITEBOARD */}
-              <div
-                data-canvas-no-pan="true"
-                className="atlas-no-print flex items-center justify-between gap-4 p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
-              >
-                <div className="text-sm text-slate-700 dark:text-slate-300">
-                  {activeBoardId === 'immunology' ? (
-                    <>
-                      Hai completato la lavagna fisiologica (Cap. 0–V). Passa alla{' '}
-                      <strong className="text-slate-900 dark:text-slate-100">
-                        Tavola 2 — Immunopatologia & Terapia (Cap. VI–VIII)
-                      </strong>{' '}
-                      per collegare Ipersensibilità, Autoimmunità, Trapianti, Checkpoint e SCID/HIV.
-                    </>
-                  ) : (
-                    <>
-                      Vuoi tornare alla visione fisiologica? Apri la{' '}
-                      <strong className="text-slate-900 dark:text-slate-100">
-                        Tavola 1 — Immunologia Generale (Cap. 0–V)
-                      </strong>
-                      .
-                    </>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleSwitchBoard(
-                      activeBoardId === 'immunology' ? 'immunopathology' : 'immunology'
-                    )
+            ref={boardContentRef}
+            className="atlas-whiteboard-surface space-y-5 sm:space-y-6 pb-12"
+            style={
+              isScaled
+                ? {
+                    width: `${boardNaturalWidth}px`,
+                    transform: `scale(${zoom})`,
+                    transformOrigin: 'top left',
+                    willChange: 'transform'
                   }
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <span>
-                    {activeBoardId === 'immunology'
-                      ? 'Apri Tavola 2: Immunopatologia'
-                      : 'Torna a Tavola 1: Immunologia'}
-                  </span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. SLIDE-OVER 4-TAB NODE INSPECTOR DRAWER (Hidden in PDF Print) */}
-        {isDrawerOpen && selectedNode && (
-          <aside
-            aria-label="Scheda di approfondimento nodo"
-            className="atlas-no-print w-full sm:w-[390px] lg:w-[420px] shrink-0 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 flex flex-col h-full absolute sm:static inset-y-0 right-0 z-30 shadow-2xl sm:shadow-none"
+                : undefined
+            }
           >
-            {/* Drawer Header */}
-            <div className="shrink-0 p-3.5 border-b border-slate-200 dark:border-slate-800 space-y-3">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center p-1 shrink-0">
-                    <BioCellIllustration
-                      type={getIllustrationTypeForNode(selectedNode.id, selectedNode.category)}
-                      className="w-full h-full"
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                      Cap. {selectedNode.manualLink.chapterRoman} · Sez.{' '}
-                      {selectedNode.manualLink.sectionCode}
-                    </div>
-                    <h3 className="text-sm font-black text-slate-900 dark:text-slate-100 leading-snug mt-0.5">
-                      {MASTER_STEP_BY_NODE_ID[selectedNode.id]?.expandedTitle ||
-                        selectedNode.label}
+            {/* PRINT-ONLY FULL ACADEMIC HEADER */}
+            <header className="atlas-board-header hidden print:block bg-white border border-slate-300 rounded-xl p-5">
+              <div className="text-xs font-mono font-bold uppercase tracking-wider text-slate-700">
+                {activeWhiteboard.chaptersRange}
+              </div>
+              <h1 className="text-2xl font-black tracking-tight text-slate-900 mt-1">
+                {activeWhiteboard.title}
+              </h1>
+              <p className="text-sm text-slate-700 mt-1.5 leading-relaxed">
+                {activeWhiteboard.subtitle}
+              </p>
+            </header>
+
+            {/* SEZIONE 0: PANORAMICA & MAPPA DI ORIENTAMENTO (Prima del Compartimento 1) */}
+            <OverviewOrientationSection
+              activeBoardId={activeBoardId}
+              onNavigateJourney={handleNavigateJourney}
+            />
+
+            {/* KNOCK-OUT CLINICAL FAULT BANNER (shown only when any KO is active on this board) */}
+            {activeBoardKoNodes.length > 0 && (
+              <section
+                data-canvas-no-pan="true"
+                className="atlas-no-print bg-rose-50 dark:bg-rose-950/50 border-2 border-rose-400 dark:border-rose-700 rounded-2xl p-4 space-y-2.5"
+              >
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2 text-rose-900 dark:text-rose-200">
+                    <ShieldAlert className="w-5 h-5 shrink-0" />
+                    <h3 className="text-sm font-black">
+                      Simulatore Guasto / Knock-Out Attivo ({activeBoardKoNodes.length}{' '}
+                      {activeBoardKoNodes.length === 1 ? 'passo bloccato' : 'passi bloccati'})
                     </h3>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedNodeId(null)}
-                  aria-label="Chiudi scheda"
-                  className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* KO Switch */}
-              <div className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
-                <div className="flex items-center gap-2 min-w-0">
-                  {knockedOutIds.has(selectedNode.id) ? (
-                    <ZapOff className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
-                  ) : (
-                    <Zap className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  )}
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-slate-900 dark:text-slate-100">
-                      Simula Mutazione / Blocco (KO)
-                    </div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
-                      {knockedOutIds.has(selectedNode.id)
-                        ? `Attivo: ${selectedNode.knockout.clinicalSyndrome}`
-                        : 'Interrompe o sblocca il segnale a valle'}
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={knockedOutIds.has(selectedNode.id)}
-                  onClick={() => toggleKnockout(selectedNode.id)}
-                  className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
-                    knockedOutIds.has(selectedNode.id)
-                      ? 'bg-rose-600'
-                      : 'bg-slate-300 dark:bg-slate-600'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                      knockedOutIds.has(selectedNode.id) ? 'translate-x-6' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
-              </div>
-
-              {/* 4 Inspector Tabs */}
-              <div className="grid grid-cols-4 gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg">
-                {(
-                  [
-                    { id: 'mechanism', label: 'Meccanismo', icon: FlaskConical },
-                    { id: 'clinical', label: 'Clinica/KO', icon: Stethoscope },
-                    { id: 'drugs', label: 'Farmaci', icon: Pill },
-                    {
-                      id: 'quiz',
-                      label: `Quiz (${selectedNodeQuestions.length})`,
-                      icon: HelpCircle
-                    }
-                  ] as const
-                ).map((tab) => {
-                  const Icon = tab.icon;
-                  const active = inspectorTab === tab.id;
-                  return (
+                  <div className="flex items-center gap-3 text-xs font-mono tabular-nums text-rose-800 dark:text-rose-300">
+                    {activeBoardDownstreamStats.signalCut > 0 && (
+                      <span>Passi a valle interrotti: {activeBoardDownstreamStats.signalCut}</span>
+                    )}
+                    {activeBoardDownstreamStats.hyperactive > 0 && (
+                      <span>Iperattivati: {activeBoardDownstreamStats.hyperactive}</span>
+                    )}
                     <button
-                      key={tab.id}
                       type="button"
-                      onClick={() => setInspectorTab(tab.id)}
-                      className={`py-1.5 px-1 rounded-md text-[11px] font-bold flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-2xs'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-                      }`}
+                      onClick={resetAllKnockouts}
+                      className="underline font-bold cursor-pointer"
                     >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span className="whitespace-nowrap">{tab.label}</span>
+                      Ripristina tutto
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Drawer Scrollable Body */}
-            <div className="flex-1 overflow-y-auto p-3.5 space-y-4 custom-scrollbar text-xs">
-              {inspectorTab === 'mechanism' && (
-                <>
-                  <div>
-                    <h4 className="text-[11px] font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400 mb-1.5">
-                      Sintesi del Meccanismo
-                    </h4>
-                    <p className="text-xs leading-relaxed text-slate-800 dark:text-slate-200">
-                      {selectedNode.mechanism.summary}
-                    </p>
-                  </div>
-
-                  <div className="space-y-3">
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-                      <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100 mb-1">
-                        Domini Proteici & Attori Chiave
-                      </div>
-                      <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-                        {selectedNode.mechanism.domainsAndActors.map((item, i) => (
-                          <li key={i} className="flex items-start gap-1.5">
-                            <span className="text-emerald-600 dark:text-emerald-400 font-bold">
-                              ·
-                            </span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-                      <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100 mb-1">
-                        Chinasi, Vie & Fattori Trascrizionali
-                      </div>
-                      <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-                        {selectedNode.mechanism.kinasesAndTFs.map((item, i) => (
-                          <li key={i} className="flex items-start gap-1.5">
-                            <span className="text-blue-600 dark:text-blue-400 font-bold">·</span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80">
-                      <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100 mb-1">
-                        Citochine & Mediatori Effettori
-                      </div>
-                      <ul className="space-y-1 text-slate-700 dark:text-slate-300">
-                        {selectedNode.mechanism.cytokinesAndMediators.map((item, i) => (
-                          <li key={i} className="flex items-start gap-1.5">
-                            <span className="text-purple-600 dark:text-purple-400 font-bold">
-                              ·
-                            </span>
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  </div>
-
-                  {(selectedNodeConnections.incoming.length > 0 ||
-                    selectedNodeConnections.outgoing.length > 0) && (
-                    <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
-                      <h4 className="text-[11px] font-mono uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">
-                        Collegamenti Diretti nella Mappa
-                      </h4>
-
-                      {selectedNodeConnections.incoming.length > 0 && (
-                        <div className="space-y-1.5">
-                          <div className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Segnali in Ingresso ({selectedNodeConnections.incoming.length})
-                          </div>
-                          {selectedNodeConnections.incoming.map((edge) => {
-                            const src = ALL_CIRCUIT_NODE_MAP[edge.source];
-                            if (!src) return null;
-                            return (
-                              <button
-                                key={edge.id}
-                                type="button"
-                                onClick={() => jumpToNode(src)}
-                                className="w-full text-left p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-white dark:bg-slate-800/50 transition-colors cursor-pointer"
-                              >
-                                <div className="font-bold text-[11.5px] text-slate-900 dark:text-slate-100 leading-snug">
-                                  {MASTER_STEP_BY_NODE_ID[src.id]?.expandedTitle || src.label}
-                                </div>
-                                <div
-                                  className="text-[11px] font-semibold mt-0.5"
-                                  style={{ color: getSignalColor(edge.type) }}
-                                >
-                                  → {edge.label}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {selectedNodeConnections.outgoing.length > 0 && (
-                        <div className="space-y-1.5">
-                          <div className="text-[11px] font-bold text-slate-600 dark:text-slate-400">
-                            Segnali in Uscita ({selectedNodeConnections.outgoing.length})
-                          </div>
-                          {selectedNodeConnections.outgoing.map((edge) => {
-                            const tgt = ALL_CIRCUIT_NODE_MAP[edge.target];
-                            if (!tgt) return null;
-                            return (
-                              <button
-                                key={edge.id}
-                                type="button"
-                                onClick={() => jumpToNode(tgt)}
-                                className="w-full text-left p-2 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-emerald-500 bg-white dark:bg-slate-800/50 transition-colors cursor-pointer"
-                              >
-                                <div className="font-bold text-[11.5px] text-slate-900 dark:text-slate-100 leading-snug">
-                                  {MASTER_STEP_BY_NODE_ID[tgt.id]?.expandedTitle || tgt.label}
-                                </div>
-                                <div
-                                  className="text-[11px] font-semibold mt-0.5"
-                                  style={{ color: getSignalColor(edge.type) }}
-                                >
-                                  → {edge.label}
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </>
-              )}
-
-              {inspectorTab === 'clinical' && (
-                <div className="space-y-3">
-                  <div
-                    className={`p-3 rounded-xl border ${
-                      knockedOutIds.has(selectedNode.id)
-                        ? 'bg-rose-50 dark:bg-rose-950/50 border-rose-400 dark:border-rose-700'
-                        : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2 mb-1 flex-wrap">
-                      <span className="text-[10.5px] font-mono font-bold uppercase text-rose-700 dark:text-rose-400">
-                        {selectedNode.knockout.mutationType}
-                      </span>
-                      <span className="text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
-                        {selectedNode.knockout.geneOrTarget}
-                      </span>
-                    </div>
-                    <h4 className="text-sm font-black text-slate-900 dark:text-slate-100 leading-snug">
-                      {selectedNode.knockout.clinicalSyndrome}
-                    </h4>
-                    <p className="text-xs leading-relaxed text-slate-700 dark:text-slate-300 mt-1.5">
-                      {selectedNode.knockout.downstreamShortCircuit}
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1">
-                    <div className="text-[11px] font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                      <Activity className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                      <span>Profilo di Laboratorio / Diagnostica</span>
-                    </div>
-                    <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                      {selectedNode.knockout.labSignature}
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-amber-50/80 dark:bg-amber-950/30 border border-amber-300/80 dark:border-amber-800 space-y-1">
-                    <div className="text-[11px] font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      <span>Perla da Esame Orale</span>
-                    </div>
-                    <p className="text-xs text-amber-950 dark:text-amber-200 leading-relaxed">
-                      {selectedNode.knockout.oralExamPearl}
-                    </p>
                   </div>
                 </div>
-              )}
-
-              {inspectorTab === 'drugs' && (
-                <div className="space-y-3">
-                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Anticorpi monoclonali, piccole molecole e strategie terapeutiche collegate a questo nodo.
-                  </p>
-                  {selectedNode.drugs.map((drug, idx) => (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5"
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {activeBoardKoNodes.map((koNode) => (
+                    <button
+                      key={koNode.id}
+                      type="button"
+                      onClick={() => jumpToNode(koNode)}
+                      className="text-left p-3 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800 hover:border-rose-500 transition-colors cursor-pointer"
                     >
-                      <h4 className="text-xs font-black text-slate-900 dark:text-slate-100">
-                        {drug.name}
-                      </h4>
-                      <div className="text-[11px] font-mono font-semibold text-indigo-700 dark:text-indigo-400">
-                        {drug.drugClass}
+                      <div className="text-[11px] font-mono font-bold text-rose-700 dark:text-rose-400">
+                        KO {koNode.code} · {koNode.knockout.geneOrTarget}
                       </div>
-                      <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-                        <strong className="text-slate-900 dark:text-slate-100">Azione:</strong>{' '}
-                        {drug.action}
-                      </p>
-                      <p className="text-xs text-emerald-800 dark:text-emerald-300 leading-relaxed">
-                        <strong>Impatto Clinico:</strong> {drug.clinicalEffect}
-                      </p>
-                    </div>
+                      <div className="text-xs font-black text-slate-900 dark:text-slate-100 mt-0.5 leading-snug">
+                        {koNode.knockout.clinicalSyndrome}
+                      </div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
+                        {koNode.knockout.downstreamShortCircuit}
+                      </div>
+                    </button>
                   ))}
                 </div>
-              )}
+              </section>
+            )}
 
-              {inspectorTab === 'quiz' && (
-                <div className="space-y-3">
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                    Domande filtrate dal database reale ({selectedNodeQuestions.length})
-                  </div>
+            {/* COMPARTIMENTI ANATOMICI / ISOLE CLINICHE */}
+            {activeWhiteboard.compartments.map((comp) => {
+              const tone = TONE_STYLES[comp.tone];
+              const activeSimId =
+                activeSimByCompartment[comp.id] || comp.defaultSimulatorId;
 
-                  {selectedNodeQuestions.length === 0 ? (
-                    <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-center text-xs text-slate-500">
-                      Nessuna domanda direttamente abbinata. Apri il capitolo nel manuale per ripassare questa sezione.
-                    </div>
-                  ) : (
-                    selectedNodeQuestions.map((q) => {
-                      const pickedIdx = quizAnswers[q.id];
-                      const hasAnswered = typeof pickedIdx === 'number';
-                      const isCorrect = hasAnswered && pickedIdx === q.correctIndex;
+              return (
+                <React.Fragment key={comp.id}>
+                  <section
+                    id={comp.id}
+                    className={`atlas-band-section rounded-2xl sm:rounded-3xl border-2 ${tone.outerBorder} bg-white/95 dark:bg-slate-900/95 shadow-sm overflow-hidden`}
+                  >
+                    {/* A. SVG ANATOMICAL COMPARTMENT VISUAL HEADER */}
+                    <AnatomicalBackdropSvg type={comp.backdrop} />
 
-                      return (
-                        <div
-                          key={q.id}
-                          className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-2"
-                        >
-                          <div className="flex items-center justify-between gap-2 text-[10.5px] font-mono text-slate-500 dark:text-slate-400">
-                            <span className="font-bold text-indigo-700 dark:text-indigo-400">
-                              Docente: {q.professor}
-                            </span>
-                            <span>L.{q.lessonNumber}</span>
-                          </div>
-
-                          <p className="text-xs font-bold text-slate-900 dark:text-slate-100 leading-snug">
-                            {q.question}
-                          </p>
-
-                          <div className="space-y-1">
-                            {q.options.map((opt, oIdx) => {
-                              const isRightOption = oIdx === q.correctIndex;
-                              const isPicked = pickedIdx === oIdx;
-                              let btnStyle =
-                                'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400';
-
-                              if (hasAnswered) {
-                                if (isRightOption) {
-                                  btnStyle =
-                                    'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold';
-                                } else if (isPicked) {
-                                  btnStyle =
-                                    'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200';
-                                } else {
-                                  btnStyle =
-                                    'bg-white/60 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800 text-slate-400';
-                                }
-                              }
-
-                              return (
-                                <button
-                                  key={oIdx}
-                                  type="button"
-                                  onClick={() =>
-                                    setQuizAnswers((prev) => ({ ...prev, [q.id]: oIdx }))
-                                  }
-                                  className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-[11px] leading-snug transition-colors flex items-start gap-2 cursor-pointer ${btnStyle}`}
-                                >
-                                  <span className="font-mono font-bold shrink-0">
-                                    {String.fromCharCode(65 + oIdx)}.
-                                  </span>
-                                  <span className="flex-1">{opt}</span>
-                                  {hasAnswered && isRightOption && (
-                                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-                                  )}
-                                  {hasAnswered && isPicked && !isRightOption && (
-                                    <XCircle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
-                                  )}
-                                </button>
-                              );
-                            })}
-                          </div>
-
-                          {hasAnswered && (
-                            <div
-                              className={`p-2 rounded-lg text-[11px] leading-relaxed border ${
-                                isCorrect
-                                  ? 'bg-emerald-50/70 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
-                                  : 'bg-rose-50/70 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-200'
-                              }`}
+                    {/* B. COMPARTMENT HERO: Title + Problem/Solution 3-liner + Scientific Artwork + Riassuntino */}
+                    <div
+                      className={`px-4 sm:px-6 py-4 sm:py-5 border-b ${tone.outerBorder} ${tone.headerBg} grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-stretch`}
+                    >
+                      {/* Left 7 columns: Identity + Scientific Illustrations */}
+                      <div className="lg:col-span-7 flex flex-col justify-between gap-4">
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between gap-2 flex-wrap">
+                            <span
+                              className={`text-[11px] font-mono font-bold uppercase tracking-wider ${tone.kicker}`}
                             >
-                              <div className="font-bold mb-0.5">
-                                {isCorrect ? 'Risposta corretta' : 'Ripasso rapido'}
-                              </div>
-                              <p>{q.explanation}</p>
-                              {q.clinicalPearl && (
-                                <p className="mt-1 font-semibold opacity-90">
-                                  Perla: {q.clinicalPearl}
-                                </p>
-                              )}
-                            </div>
+                              {comp.anatomyZoneLabel}
+                            </span>
+                            <span className="text-xs font-mono text-slate-600 dark:text-slate-400">
+                              {comp.chaptersLabel}
+                            </span>
+                          </div>
+                          <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-slate-50 leading-snug">
+                            {comp.title}
+                          </h2>
+                          <p className="text-xs sm:text-[13.5px] text-slate-700 dark:text-slate-300 leading-relaxed">
+                            <strong className="text-slate-900 dark:text-slate-100">
+                              Obiettivo fisiologico:
+                            </strong>{' '}
+                            {comp.objective}
+                          </p>
+                        </div>
+
+                        {/* High-Resolution Scientific Illustrations Row */}
+                        <div
+                          className={`grid ${
+                            comp.secondaryImage ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-1 max-w-xl'
+                          } gap-3`}
+                        >
+                          <ScientificFigureCard
+                            imageKey={comp.primaryImage}
+                            caption={comp.primaryImageCaption}
+                            onZoomImage={(src, caption) => setLightboxImage({ src, caption })}
+                          />
+                          {comp.secondaryImage && comp.secondaryImageCaption && (
+                            <ScientificFigureCard
+                              imageKey={comp.secondaryImage}
+                              caption={comp.secondaryImageCaption}
+                              onZoomImage={(src, caption) => setLightboxImage({ src, caption })}
+                            />
                           )}
                         </div>
-                      );
-                    })
-                  )}
-                </div>
-              )}
-            </div>
+                      </div>
 
-            {/* Sticky Drawer Footer */}
-            <div className="shrink-0 p-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/95 space-y-1.5">
+                      {/* Right 5 columns: "Il Problema e la Soluzione in 3 righe" BEFORE "Riassuntino Schematico" */}
+                      <div className="lg:col-span-5 flex flex-col gap-3">
+                        {/* MINI-INTRODUZIONE ORIENTATIVA: IL PROBLEMA E LA SOLUZIONE IN 3 RIGHE */}
+                        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 space-y-2">
+                          <div className="flex items-center gap-1.5 text-xs font-black text-slate-900 dark:text-slate-100">
+                            <Target className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                            <span>Il Problema e la Soluzione in 3 righe</span>
+                          </div>
+                          <div className="space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
+                            <p>
+                              <strong className="text-rose-700 dark:text-rose-400">Problema:</strong>{' '}
+                              {comp.problemSolution.problem}
+                            </p>
+                            <p>
+                              <strong className="text-emerald-700 dark:text-emerald-400">
+                                Soluzione:
+                              </strong>{' '}
+                              {comp.problemSolution.solution}
+                            </p>
+                            <p>
+                              <strong className="text-indigo-700 dark:text-indigo-400">
+                                Risultato:
+                              </strong>{' '}
+                              {comp.problemSolution.outcome}
+                            </p>
+                          </div>
+                        </div>
+
+                        {/* RIASSUNTINO SCHEMATICO + PERLA PER L'ESAME ORALE */}
+                        <div className="atlas-mnemonic-box flex-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-3.5 sm:p-4 flex flex-col justify-between gap-3">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-1.5 text-xs font-black text-slate-900 dark:text-slate-100">
+                              <BookOpen className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span>Riassuntino Schematico</span>
+                            </div>
+                            <ul className="space-y-1.5 text-xs leading-relaxed text-slate-800 dark:text-slate-200">
+                              {comp.bulletSummary.map((bullet, bIdx) => (
+                                <li key={bIdx} className="flex items-start gap-2">
+                                  <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">
+                                    {bIdx + 1}.
+                                  </span>
+                                  <span>
+                                    {renderRecallProse(bullet, `bullet:${comp.id}:${bIdx}`)}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          {/* Perla da Esame Orale (evidenziata fortemente in Modalità ⚡ Ripasso & Orale) */}
+                          <div
+                            className={`rounded-xl p-3 space-y-1 transition-all ${
+                              studyMode === 'review'
+                                ? 'bg-amber-100/95 dark:bg-amber-950/65 border-2 border-amber-500 ring-2 ring-amber-400/35 shadow-sm'
+                                : 'bg-amber-50/90 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800'
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 text-[11.5px] font-black text-amber-950 dark:text-amber-200">
+                              <Lightbulb className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+                              <span>Perla per l’Esame Orale</span>
+                            </div>
+                            <p className="text-xs leading-relaxed text-amber-950 dark:text-amber-100">
+                              {renderRecallProse(comp.examPearl, `pearl:${comp.id}`)}
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* C. ORGANIC BRANCHING FLOW + EXPLICIT BIFURCATION HEADER + LIVE SIMULATOR */}
+                    <div className="p-3.5 sm:p-6 space-y-5">
+                      {/* Optional Entry Hub Chain (e.g., Lymph Node Immunological Synapse 3 Signals) */}
+                      {comp.hubNodeIds && comp.hubNodeIds.length > 0 && (
+                        <div className="space-y-3">
+                          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 items-start">
+                            {comp.hubNodeIds.map((hubId) => (
+                              <div key={hubId} className="min-w-0">
+                                {renderStepCard(hubId, true)}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* EXPLICIT BIFURCATION HEADER BEFORE PARALLEL BRANCHES */}
+                      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-950/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        <div className="flex items-center gap-2 shrink-0">
+                          <div className="w-7 h-7 rounded-lg bg-purple-100 dark:bg-purple-950/70 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                            <GitBranch className="w-4 h-4" />
+                          </div>
+                          <h3 className="text-xs sm:text-[13px] font-black text-slate-900 dark:text-slate-100 leading-snug">
+                            {comp.bifurcationHeader.title}
+                          </h3>
+                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed sm:border-l sm:border-slate-200 sm:dark:border-slate-800 sm:pl-3">
+                          {comp.bifurcationHeader.reason}
+                        </p>
+                      </div>
+
+                      {/* Parallel Organic Branches (Side-by-side on desktop, clean vertical stack on mobile/tablet) */}
+                      <div className={`grid ${getResponsiveBranchGridClass(comp.branches)} gap-4 items-start`}>
+                        {comp.branches.map((branch) => {
+                          const bTone = TONE_STYLES[branch.accent];
+                          return (
+                            <div
+                              key={branch.id}
+                              className={`rounded-2xl border ${bTone.branchBorder} bg-slate-50/65 dark:bg-slate-950/45 overflow-hidden flex flex-col`}
+                            >
+                              <div
+                                className={`px-3.5 py-2.5 border-b ${bTone.branchBorder} ${bTone.branchHeader}`}
+                              >
+                                <h3 className="text-xs font-black leading-snug">
+                                  {branch.title}
+                                </h3>
+                                <p className="text-[11px] opacity-85 mt-0.5 leading-snug">
+                                  {branch.subtitle}
+                                </p>
+                              </div>
+
+                              <div className="p-2.5 sm:p-3 flex flex-col">
+                                {branch.nodeIds.map((nodeId, nIdx) => {
+                                  const step = MASTER_STEP_BY_NODE_ID[nodeId];
+                                  const simState: NodeSimulationState =
+                                    simulation.nodeStates[nodeId] || 'normal';
+                                  const isCut =
+                                    simState === 'knocked-out' || simState === 'signal-cut';
+                                  const hasNext = nIdx < branch.nodeIds.length - 1;
+                                  const customArrow = branch.stepArrows?.[nodeId];
+                                  const arrowLabel =
+                                    customArrow?.label ||
+                                    (hasNext ? step?.arrowToNext : undefined);
+                                  const arrowType =
+                                    customArrow?.type || step?.arrowType || 'activates';
+
+                                  return (
+                                    <React.Fragment key={nodeId}>
+                                      {renderStepCard(nodeId)}
+                                      {hasNext && arrowLabel && (
+                                        <BranchArrow
+                                          label={arrowLabel}
+                                          type={arrowType}
+                                          isCut={isCut}
+                                        />
+                                      )}
+                                    </React.Fragment>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      {/* D. EXPLICIT LARGE LIVE INTERACTIVE CHAPTER VISUAL SIMULATOR PREVIEW */}
+                      <LiveSimulatorPreviewFrame
+                        compartmentTitle={comp.shortNavLabel}
+                        simulatorIds={comp.embeddedSimulators}
+                        activeSimId={activeSimId}
+                        onSelectSim={(simId) =>
+                          setActiveSimByCompartment((prev) => ({
+                            ...prev,
+                            [comp.id]: simId
+                          }))
+                        }
+                        onExpandFullscreen={(simId) => setExpandedSimulatorId(simId)}
+                      />
+                    </div>
+                  </section>
+
+                  {/* NARRATIVE CAUSE -> EFFECT BRIDGE TO NEXT COMPARTMENT */}
+                  {comp.bridgeToNext && (
+                    <BranchArrow
+                      label={comp.bridgeToNext.label}
+                      type={comp.bridgeToNext.type}
+                      large
+                    />
+                  )}
+                </React.Fragment>
+              );
+            })}
+
+            {/* BOTTOM CROSS-LINK TO THE OTHER BOARD */}
+            <div
+              data-canvas-no-pan="true"
+              className="atlas-no-print flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 sm:p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+            >
+              <div className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                {activeBoardId === 'immunology' ? (
+                  <>
+                    Hai completato il percorso fisiologico (Cap. 0–V). Passa alla{' '}
+                    <strong className="text-slate-900 dark:text-slate-100">
+                      Tavola 2 — Immunopatologia & Terapia (Cap. VI–VIII)
+                    </strong>{' '}
+                    per collegare Ipersensibilità, Autoimmunità, Trapianti, Checkpoint e SCID/HIV.
+                  </>
+                ) : (
+                  <>
+                    Vuoi tornare alla fisiologia di base? Apri la{' '}
+                    <strong className="text-slate-900 dark:text-slate-100">
+                      Tavola 1 — Immunologia Generale (Cap. 0–V)
+                    </strong>
+                    .
+                  </>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() =>
-                  onNavigateToManual(
-                    selectedNode.manualLink.lessonNumber,
-                    selectedNode.manualLink.sectionId,
-                    false
+                  handleSwitchBoard(
+                    activeBoardId === 'immunology' ? 'immunopathology' : 'immunology'
                   )
                 }
-                className="w-full py-2 px-3 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-slate-900 hover:bg-slate-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <BookOpen className="w-4 h-4 shrink-0" />
                 <span>
-                  {isSplitModeActive
-                    ? `Apri in Colonna B (Cap. ${selectedNode.manualLink.chapterRoman} · Sez. ${selectedNode.manualLink.sectionCode})`
-                    : `Apri nel Manuale (Cap. ${selectedNode.manualLink.chapterRoman} · Sez. ${selectedNode.manualLink.sectionCode})`}
+                  {activeBoardId === 'immunology'
+                    ? 'Apri Tavola 2: Immunopatologia'
+                    : 'Torna a Tavola 1: Immunologia'}
                 </span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </button>
-
-              {!isSplitModeActive && mode === 'modal' && (
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigateToManual(
-                      selectedNode.manualLink.lessonNumber,
-                      selectedNode.manualLink.sectionId,
-                      true
-                    )
-                  }
-                  className="w-full py-1.5 px-3 rounded-lg bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Columns2 className="w-3.5 h-3.5 shrink-0" />
-                  <span>Apri Manuale affiancato 50/50</span>
-                </button>
-              )}
             </div>
-          </aside>
-        )}
+          </div>
+        </div>
       </div>
 
-      {/* 4. FULLSCREEN EXPAND OVERLAY FOR INTERACTIVE SCHEMES */}
+      {/* 3. FULLSCREEN EXPAND OVERLAY FOR INTERACTIVE SCHEMES */}
       <VisualSimulatorOverlay
         simulatorId={expandedSimulatorId}
         onClose={() => setExpandedSimulatorId(null)}
       />
 
-      {/* 5. LIGHTBOX FOR HIGH-RESOLUTION SCIENTIFIC ILLUSTRATIONS */}
+      {/* 4. LIGHTBOX FOR HIGH-RESOLUTION SCIENTIFIC ILLUSTRATIONS */}
       {lightboxImage && (
         <div
           role="dialog"
@@ -2343,7 +1775,7 @@ export const InteractiveImmunologyCircuitMap: React.FC<InteractiveImmunologyCirc
 
   return (
     <main
-      aria-label="Mappa Concettuale Anatomica di Immunologia e Immunopatologia"
+      aria-label="Percorso Didattico Guidato di Immunologia e Immunopatologia"
       className="master-atlas-dialog fixed inset-0 z-50 w-screen h-[100dvh] bg-slate-50 dark:bg-slate-950 flex flex-col overflow-hidden"
     >
       {shellContent}

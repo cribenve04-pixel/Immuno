@@ -52,6 +52,17 @@ export interface AnatomicalCompartment {
   objective: string;
   tone: 'emerald' | 'sky' | 'indigo' | 'purple' | 'amber' | 'rose' | 'teal';
   backdrop: AnatomicalBackdropType;
+  /** Mini-introduzione orientativa "Il Problema e la Soluzione in 3 righe" */
+  problemSolution: {
+    problem: string;
+    solution: string;
+    outcome: string;
+  };
+  /** Intestazione esplicita di biforcazione che spiega perché il flusso si divide in rami paralleli */
+  bifurcationHeader: {
+    title: string;
+    reason: string;
+  };
   /** Illustrazione scientifica principale che apre il compartimento */
   primaryImage: ImageAssetKey;
   primaryImageCaption: string;
@@ -128,6 +139,19 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
         'Qui nascono tutte le cellule immunitarie, si generano i recettori casuali BCR/TCR (V(D)J), si eliminano i cloni autoreattivi nel Timo e i linfociti maturi partono verso i linfonodi.',
       tone: 'teal',
       backdrop: 'marrow-thymus',
+      problemSolution: {
+        problem:
+          'L’organismo deve produrre milioni di cellule diverse capaci di riconoscere patogeni mai visti prima, senza però creare linfociti che attacchino i propri tessuti.',
+        solution:
+          'Nel Midollo Osseo le staminali si differenziano e assemblano recettori casuali (V(D)J); i linfociti B si controllano via Pre-BCR/BTK, mentre i T migrano nel Timo per la doppia selezione (cTEC e mTEC/AIRE).',
+        outcome:
+          'Escono solo cellule mature e sicure che iniziano a pattugliare i linfonodi entrando via venule HEV (CD62L/CCR7) e uscendo via gradiente S1P.'
+      },
+      bifurcationHeader: {
+        title: 'Perché il percorso si divide in 3 binari paralleli negli Organi Primari',
+        reason:
+          'Dalla stessa nicchia midollare partono tre processi coordinati: produzione delle linee innate/linfoidi (Ramo A), costruzione e collaudo dei recettori B nel Midollo vs T nel Timo (Ramo B), e messa in circolo verso i linfonodi (Ramo C).'
+      },
       primaryImage: 'lymphoidHistology',
       primaryImageCaption: 'Architettura microscopica degli organi linfoidi e nicchie di maturazione',
       secondaryImage: 'bCellCheckpoints',
@@ -141,11 +165,11 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n0-hsc-cxcl12', 'n0-progenitors', 'n0-trained-immunity'],
           stepArrows: {
             'n0-hsc-cxcl12': {
-              label: '1 → 2 · Differenziamento in linea Linfoide (CLP) e Mieloide (CMP)',
+              label: 'Segnali di crescita e fattori trascrizionali spingono la staminale a scegliere tra linea Linfoide (CLP) e Mieloide (CMP)',
               type: 'activates'
             },
             'n0-progenitors': {
-              label: '2 → 3 · Stimoli microbici (BCG, β-glucani) inducono memoria epigenetica innata',
+              label: 'L’esposizione a stimoli microbici (BCG, β-glucani) riprogramma epigeneticamente i progenitori mieloidi',
               type: 'activates'
             }
           }
@@ -158,11 +182,11 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n2-rag-vdj', 'n2-prebcr-btk', 'n2-thymus-aire'],
           stepArrows: {
             'n2-rag-vdj': {
-              label: '14 → 15 · Catena pesante μ assembla il Pre-BCR (checkpoint chinasi BTK)',
+              label: 'Riarrangiata la catena pesante μ nel Midollo Osseo, il pre-B testa il recettore assemblando il Pre-BCR (chinasi BTK)',
               type: 'activates'
             },
             'n2-prebcr-btk': {
-              label: '15 → 19 · In parallelo, i timociti T superano selezione positiva (cTEC) e negativa (mTEC/AIRE)',
+              label: 'In parallelo, i progenitori destinati alla linea T migrano nel Timo per superare selezione positiva (cTEC) e negativa (mTEC/AIRE)',
               type: 'bridge'
             }
           }
@@ -175,7 +199,7 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n0-hev-homing', 'n0-s1p-egress'],
           stepArrows: {
             'n0-hev-homing': {
-              label: '4 → 5 · Senza antigene il linfocita esce seguendo il gradiente lipidico S1P',
+              label: 'Se nel linfonodo non incontra il proprio antigene, il linfocita riaccende S1PR1 ed esce verso il circolo per pattugliare altri organi',
               type: 'activates'
             }
           }
@@ -211,6 +235,19 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
         'Bloccare immediatamente batteri, funghi e virus nel tessuto danneggiato (minuti/ore) tramite recettori innati (TLR, NLRP3, cGAS-STING), fagocitosi (ROS/NETs), Interferoni-I e Cellule NK.',
       tone: 'emerald',
       backdrop: 'epithelium-tissue',
+      problemSolution: {
+        problem:
+          'I microbi si replicano in pochi minuti appena superano cute o mucose, mentre l’immunità adattativa impiega giorni per organizzarsi.',
+        solution:
+          'Le cellule sentinella usano recettori fissi (TLR, NLRP3, cGAS-STING) per suonare subito l’allarme, arruolando neutrofili (ROS/NETs) contro i batteri e Interferoni-I + cellule NK contro i virus.',
+        outcome:
+          'L’infezione viene contenuta sul posto nelle prime ore e le citochine infiammatorie preparano il ponte verso il linfonodo.'
+      },
+      bifurcationHeader: {
+        title: 'Perché la prima linea innata si divide in 3 moduli specializzati',
+        reason:
+          'Lo stesso tessuto deve affrontare minacce diverse: allarme molecolare infiammatorio (Ramo A), distruzione fisica di batteri e funghi extracellulari (Ramo B), e blocco rapido dei virus intracellulari (Ramo C).'
+      },
       primaryImage: 'tlrMyd88TrifPathway',
       primaryImageCaption: 'Segnalazione TLR di membrana (via MyD88 → NF-κB) vs endosoma (via TRIF → IRF3/IFN-β)',
       secondaryImage: 'neutrophilNets',
@@ -224,11 +261,11 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['nx-barrier-amps', 'n1-tlr4-myd88', 'n1-nlrp3-pyroptosis'],
           stepArrows: {
             'nx-barrier-amps': {
-              label: '6 → 7 · Superata la barriera, PAMP e DAMP attivano i sensori TLR sui macrofagi',
+              label: 'Rotta la barriera epiteliale, i PAMP microbici e i DAMP tissutali accendono i sensori TLR sui macrofagi',
               type: 'activates'
             },
             'n1-tlr4-myd88': {
-              label: '7 → 8 · Segnale 1 (NF-κB) prepara pro-IL-1β; Segnale 2 (cristalli/K+) accende NLRP3',
+              label: 'NF-κB fornisce il Segnale 1 (pro-IL-1β); lo stress cellulare (efflusso K⁺/cristalli) assembla l’inflammasoma NLRP3',
               type: 'activates'
             }
           }
@@ -248,7 +285,7 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n1-cgas-ifn1', 'n1-nk-missing-self'],
           stepArrows: {
             'n1-cgas-ifn1': {
-              label: '12 → 13 · IFN-I + IL-12 potenziano le Cellule NK contro cellule prive di MHC-I',
+              label: 'Gli Interferoni-I e l’IL-12 potenziano la citotossicità delle Cellule NK pronte a eliminare cellule senza MHC-I',
               type: 'activates'
             }
           }
@@ -284,6 +321,19 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
         'Portare i leucociti dal sangue nel focolaio infetto (Extravasazione) e trasportare l’antigene processato su MHC-I e MHC-II fino al Linfonodo tramite la Cellula Dendritica matura.',
       tone: 'indigo',
       backdrop: 'blood-vessel',
+      problemSolution: {
+        problem:
+          'I rinforzi (neutrofili e monociti) scorrono veloci nel sangue e i linfociti T nel linfonodo non sanno ancora quale patogeno sia entrato né dove si trovi (dentro o fuori la cellula).',
+        solution:
+          'L’endotelio attivato frena i leucociti nel focolaio (Extravasazione), mentre la Cellula Dendritica spezzetta il patogeno caricandolo su MHC-I (se citosolico) o MHC-II (se fagocitato) e corre al linfonodo.',
+        outcome:
+          'I linfociti T ricevono l’identikit esatto del nemico su MHC-I (per i CD8+) o MHC-II (per i CD4+), trasformando l’allarme innato in attacco adattativo.'
+      },
+      bifurcationHeader: {
+        title: 'Perché il ponte Sangue → Linfonodo si divide in 3 binari',
+        reason:
+          'Mentre il vaso recluta rinforzi nel tessuto e la DC migra (Ramo A), l’antigene viene smistato su due binari distinti in base a dove vive il patogeno: MHC-I per i patogeni citosolici/virus (Ramo B) vs MHC-II per i patogeni extracellulari fagocitati (Ramo C).'
+      },
       primaryImage: 'mhc1VsMhc2Pathways',
       primaryImageCaption: 'Confronto diretto: Via Endogena MHC-I (Proteasoma/TAP → CD8+) vs Via Esogena MHC-II (CLIP/HLA-DM → CD4+)',
       secondaryImage: 'crossPresAndSuperantigen',
@@ -297,7 +347,7 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n1-cd18-extravasation', 'nx-dc-migration'],
           stepArrows: {
             'n1-cd18-extravasation': {
-              label: '9 → 11 · Dal tessuto infiammato la Cellula Dendritica matura (CCR7+, B7+) e migra nei linfatici',
+              label: 'Mentre i neutrofili entrano nel focolaio, la Cellula Dendritica matura (CCR7+, B7+) e parte nei linfatici verso il linfonodo',
               type: 'bridge'
             }
           }
@@ -310,7 +360,7 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n2-mhc1-tap', 'n2-cross-pres'],
           stepArrows: {
             'n2-mhc1-tap': {
-              label: '16 → 18 · Le cDC1 deviano anche antigeni esogeni su MHC-I (Cross-Presentazione)',
+              label: 'Quando il virus o il tumore non infetta direttamente la DC, le cDC1 deviano antigeni fagocitati su MHC-I (Cross-Presentazione)',
               type: 'bridge'
             }
           }
@@ -353,13 +403,26 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
         'Attivare selettivamente i cloni T e B specifici per il patogeno e smistare la risposta nel braccio effettore giusto: macrofagi (Th1), eosinofili/IgE (Th2), neutrofili (Th17), anticorpi ad alta affinità (Tfh → B) o lisi cellulare (CTL CD8+).',
       tone: 'purple',
       backdrop: 'lymph-node',
+      problemSolution: {
+        problem:
+          'Nel linfonodo esistono pochissimi linfociti T e B specifici per il patogeno in corso, e una risposta sbagliata (es. anticorpi inutili contro un virus nascosto dentro la cellula) farebbe fallire la difesa.',
+        solution:
+          'La Sinapsi Immunologica richiede 3 segnali di sicurezza (TCR, CD28/B7 e citochine) per espandere solo il clone giusto e polarizzarlo nel braccio su misura: Th1/CTL, Th2/Th17 oppure Tfh + Centro Germinativo (AID).',
+        outcome:
+          'Si genera un esercito clonale specializzato (cellule effettrici + anticorpi ad alta affinità + memoria duratura) calibrato sul patogeno.'
+      },
+      bifurcationHeader: {
+        title: 'Biforcazione Effettrice: perché la Sinapsi T si dirama in 4 bracci paralleli',
+        reason:
+          'In base al tipo di microbo incontrato, il Segnale 3 smista la risposta verso patogeni intracellulari (Braccio 1: Th1 & CTL), parassiti/funghi di barriera (Braccio 2: Th2 & Th17), anticorpi ad alta affinità (Braccio 3: Centro Germinativo) o IgM rapide anti-capsula (Braccio 4: T-Indipendente).'
+      },
       primaryImage: 'transplantHlaTolerance',
       primaryImageCaption: 'Sinapsi Immunologica (cSMAC & pSMAC): aggancio MHC-TCR, costimolazione CD28/B7 e adesione LFA-1/ICAM-1',
       secondaryImage: 'bcrAntibodySignaling',
       secondaryImageCaption: 'Attivazione del Linfocita B, cooperazione T-B e secrezione anticorpale',
       hubNodeIds: ['n3-tcr-zap70', 'n3-cd28-ctla4', 'n3-calcineurin-il2', 'n3-th-polarization'],
       hubBranchingLabel:
-        'Dalla Sinapsi Immunologica (Segnale 1 TCR/ZAP-70 + Segnale 2 CD28/B7 + Segnale 3 Citochine & IL-2) la risposta si dirama in 4 grandi assi effettori paralleli:',
+        'Completati i 3 Segnali nella Sinapsi Immunologica (TCR/ZAP-70 → CD28/B7 → Calcineurina/IL-2 → Polarizzazione), la risposta si divide nei 4 bracci effettori specializzati:',
       branches: [
         {
           id: 'branch-th1-ctl',
@@ -369,7 +432,7 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['nx-th1-axis', 'n3-ctl-perforin'],
           stepArrows: {
             'nx-th1-axis': {
-              label: '24 → 26 · Th1 fornisce IL-2 e aiuto ai CTL CD8+ per la lisi delle cellule infette',
+              label: 'L’IL-2 e l’aiuto dei linfociti Th1 licenziano i CTL CD8+ per la lisi mirata delle cellule infette',
               type: 'activates'
             }
           }
@@ -389,11 +452,11 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n3-cd40l-cd40', 'nx-tfh-bmem', 'n3-gc-aid'],
           stepArrows: {
             'n3-cd40l-cd40': {
-              label: '27 → 28 · Il segnale CD40L-CD40 + IL-21 forma il Centro Germinativo',
+              label: 'L’aggancio CD40L–CD40 insieme a IL-21 dei Tfh organizza il Centro Germinativo nel follicolo B',
               type: 'activates'
             },
             'nx-tfh-bmem': {
-              label: '28 → 29 · L’enzima AID guida Ipermutazione Somatica (affinità) e Scambio di Classe',
+              label: 'Nel ciclo Zona Scura/Chiara l’enzima AID guida Ipermutazione Somatica (affinità) e Scambio di Classe',
               type: 'activates'
             }
           }
@@ -436,6 +499,19 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
         'Eliminare i patogeni extracellulari nel plasma (Complemento & ADCC), proteggere le superfici mucose senza scatenare infiammazione inutile (IgA secretorie & Microbiota) e fissare la memoria immunitaria con i vaccini.',
       tone: 'sky',
       backdrop: 'complement-mucosa',
+      problemSolution: {
+        problem:
+          'Un anticorpo da solo neutralizza un bersaglio ma non basta a lisare i batteri nel sangue; inoltre le mucose intestinali sono esposte a miliardi di microbi e cibo e non possono infiammarsi di continuo.',
+        solution:
+          'Nel plasma gli anticorpi reclutano il Complemento (3 vie convergenti su C3b e MAC) e i Recettori Fc (ADCC/FcRn); nelle mucose le IgA secretorie (pIgR) e il microbiota (SCFA) proteggono in modo silenzioso.',
+        outcome:
+          'I patogeni sistemici vengono distrutti rapidamente, le mucose restano tolleranti e i vaccini fissano in anticipo una memoria pronta per anni.'
+      },
+      bifurcationHeader: {
+        title: 'Perché la fase effettrice umorale si divide in 4 settori operativi',
+        reason:
+          'I primi due rami mostrano le 3 vie del Complemento che convergono su C3b e poro MAC; il terzo ramo spiega come la coda Fc degli anticorpi attiva o frena le cellule; il quarto copre la difesa pacifica delle mucose (sIgA) e la vaccinologia.'
+      },
       primaryImage: 'complementCascadeMac',
       primaryImageCaption: 'Anticorpi IgG/IgM, opsonine C3b e assemblaggio del poro litico MAC (C5b–C9) sulla membrana batterica',
       secondaryImage: 'mucosalIgaVaccines',
@@ -449,7 +525,7 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n4-c1q-c1inh', 'nx-comp-lectin'],
           stepArrows: {
             'n4-c1q-c1inh': {
-              label: '31 & 32 · Entrambe tagliano C4 e C2 formando la C3-convertasi C4b2a',
+              label: 'Anche senza anticorpi, la Via Lectinica (MBL/MASP) taglia C4 e C2 convergendo sulla stessa convertasi C4b2a',
               type: 'activates'
             }
           }
@@ -462,11 +538,11 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n4-c3bbb-fh', 'nx-comp-c3c5', 'n4-mac-cd55-cd59'],
           stepArrows: {
             'n4-c3bbb-fh': {
-              label: '33 → 34 · Tutte e 3 le vie convergono su C3b (opsonina) e C3a/C5a (anafilotossine)',
+              label: 'Tutte e tre le vie convergono sul taglio di C3 e C5: nascono opsonine (C3b) e anafilotossine (C3a/C5a)',
               type: 'activates'
             },
             'nx-comp-c3c5': {
-              label: '34 → 35 · C5b assembla C6-C7-C8-poliC9 (MAC), frenato sul self da CD55/CD59',
+              label: 'Il frammento C5b assembla C6–C7–C8–poliC9 formando il poro litico MAC (frenato sul self da CD55/CD59)',
               type: 'activates'
             }
           }
@@ -479,11 +555,11 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n4-fcgr3a-adcc', 'n4-fcgr2b-itim', 'n4-fcrn-mabs'],
           stepArrows: {
             'n4-fcgr3a-adcc': {
-              label: '36 ⊣ 37 · FcγRIIb (ITIM) frena l’attivazione dei linfociti B e previene autoimmunità',
+              label: 'Al segnale attivatore si oppone il freno inibitorio FcγRIIB (ITIM), che spegne i linfociti B a risposta matura',
               type: 'inhibits'
             },
             'n4-fcgr2b-itim': {
-              label: '37 → 38 · FcRn salva le IgG dalla degradazione (emivita 21 gg) e le porta al feto',
+              label: 'Nel frattempo FcRn ricicla le IgG negli endosomi estendendone l’emivita a 21 giorni e trasferendole al feto',
               type: 'bridge'
             }
           }
@@ -496,19 +572,19 @@ export const IMMUNOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefinition = 
           nodeIds: ['n5-mcells-galt', 'n5-homing-a4b7', 'n5-pigr-siga', 'n5-microbiota-scfa', 'n5-vaccines-mrna'],
           stepArrows: {
             'n5-mcells-galt': {
-              label: '39 → 40 · Acido retinoico imprime integrina α4β7 e CCR9 per il ritorno nell’intestino',
+              label: 'Le DC intestinali usano Acido Retinoico per imprimere α4β7 e CCR9 ai linfociti destinati alla mucosa',
               type: 'activates'
             },
             'n5-homing-a4b7': {
-              label: '40 → 41 · Il recettore pIgR trasporta le IgA dimeriche nel lume (esclusione immune)',
+              label: 'Tornate nella lamina propria, le plasmacellule secernono IgA dimeriche trasportate nel lume via pIgR',
               type: 'activates'
             },
             'n5-pigr-siga': {
-              label: '41 → 42 · Butirrato/SCFA del microbiota promuovono Treg e tolleranza orale',
+              label: 'In parallelo il butirrato (SCFA) del microbiota commensale induce Treg e mantiene la tolleranza orale',
               type: 'activates'
             },
             'n5-microbiota-scfa': {
-              label: '42 → 43 · I vaccini (coniugati, mRNA) costruiscono memoria duratura senza malattia',
+              label: 'Conoscendo questi meccanismi, i vaccini (mRNA e coniugati) creano memoria protettiva prima della malattia',
               type: 'bridge'
             }
           }
@@ -554,6 +630,19 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
         'Distinguere immediatamente i 4 meccanismi di danno immunitario eccessivo: chi è il mediatore (IgE, IgG/IgM fisse, Immunocomplessi circolanti o Linfociti T), in quanto tempo compare e come si cura.',
       tone: 'rose',
       backdrop: 'hypersensitivity',
+      problemSolution: {
+        problem:
+          'Le stesse armi nate per difenderci possono scatenarsi in modo sproporzionato contro allergeni innocui, antigeni farmacologici o tessuti dell’ospite, causando danno clinico.',
+        solution:
+          'La classificazione di Gell & Coombs ordina il danno in 4 meccanismi in base al mediatore (IgE, IgG/IgM fisse, Immunocomplessi circolanti o Linfociti T) e al tempo di comparsa.',
+        outcome:
+          'Identificare il tipo (I–IV) guida subito diagnosi di laboratorio e terapia mirata (Adrenalina/Omalizumab, anti-FcRn, steroidi/plasmaferesi o rimozione dell’antigene).'
+      },
+      bifurcationHeader: {
+        title: 'Biforcazione Clinica: i 4 meccanismi di danno di Gell & Coombs a confronto',
+        reason:
+          'I primi 3 tipi sono mediati da anticorpi (IgE sui mastociti, IgG/IgM su target fissi, immunocomplessi solubili), mentre il Tipo IV è puramente cellulo-mediato da linfociti T (48–72 ore).'
+      },
       primaryImage: 'hypersensitivityMastCell',
       primaryImageCaption: 'Ipersensibilità Tipo I: crosslinking delle IgE su FcεRI e degranulazione massiva di Istamina vicino al vaso',
       secondaryImage: 'inflammasomePathway',
@@ -567,7 +656,7 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
           nodeIds: ['n6-type1-fceri', 'n6-mast-mediators'],
           stepArrows: {
             'n6-type1-fceri': {
-              label: '1 → 2 · Degranulazione immediata (Istamina) + fase tardiva (Leucotrieni, Eosinofili)',
+              label: 'Il crosslinking delle IgE su FcεRI scatena degranulazione immediata (Istamina) seguita dalla fase tardiva (Leucotrieni/Eosinofili)',
               type: 'activates'
             }
           }
@@ -624,6 +713,19 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
         'Comprendere quali freni impediscono ai linfociti di attaccare il nostro corpo e quali sindromi esplodono quando saltano (IPEX, ALPS, Lupus Eritematoso Sistemico).',
       tone: 'amber',
       backdrop: 'autoimmunity',
+      problemSolution: {
+        problem:
+          'Alcuni linfociti autoreattivi sfuggono sempre alla selezione timica e midollare; senza sistemi di controllo periferici distruggerebbero organi vitali.',
+        solution:
+          'Due freni periferici (Treg FOXP3+ e apoptosi Fas/FasL) neutralizzano i cloni ribelli, mentre la pulizia rapida dei detriti apoptotici impedisce di esporre DNA proprio.',
+        outcome:
+          'Se questi freni cedono per difetti genetici o fattori ambientali esplodono sindromi monogeniche (IPEX, ALPS) o autoimmunità sistemiche come il LES.'
+      },
+      bifurcationHeader: {
+        title: 'I 2 freni periferici di sicurezza vs la rottura sistemica nel LES',
+        reason:
+          'Le prime due colonne isolano i due meccanismi di controllo periferico (soppressione attiva via Treg vs eliminazione apoptotica via Fas), mentre la terza mostra cosa succede quando la tolleranza crolla su scala sistemica (LES).'
+      },
       primaryImage: 'bCellCheckpoints',
       primaryImageCaption: 'Tolleranza B (Receptor Editing, delezione e anergia) e sorveglianza contro i cloni autoreattivi',
       secondaryImage: 'jakStatPathway',
@@ -681,6 +783,19 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
         'Visualizzare come il sistema immunitario riconosce un organo geneticamente diverso (HLA), distinguere i tempi dei 3 rigetti e sapere quali farmaci bloccano la risposta.',
       tone: 'indigo',
       backdrop: 'transplants',
+      problemSolution: {
+        problem:
+          'Il polimorfismo delle molecole HLA rende quasi impossibile trovare un donatore identico: fino al 10% dei linfociti T del ricevente vede l’organo trapiantato come estraneo.',
+        solution:
+          'Abbiniamo tipizzazione HLA, Crossmatch pre-trapianto (per azzerare il rigetto iperacuto) e immunosoppressione mirata (Tacrolimus, Micofenolato, steroidi) contro l’alloriconoscimento diretto e indiretto.',
+        outcome:
+          'Si prolunga la sopravvivenza del graft d’organo solido e, nel trapianto di midollo, si bilancia il rischio di GvHD con il beneficio anti-leucemico GvL.'
+      },
+      bifurcationHeader: {
+        title: 'Dal riconoscimento molecolare HLA alla manifestazione clinica nel tempo',
+        reason:
+          'Il Ramo A spiega come i linfociti riconoscono l’HLA del donatore (Via Diretta vs Indiretta), mentre il Ramo B traduce questo meccanismo nei 3 rigetti temporali (Iperacuto, Acuto, Cronico) e nella GvHD.'
+      },
       primaryImage: 'transplantHlaTolerance',
       primaryImageCaption: 'Riconoscimento allogenico del complesso MHC/HLA del donatore da parte del TCR del ricevente',
       branches: [
@@ -689,13 +804,7 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
           title: 'Ramo A · Vie di Alloriconoscimento HLA',
           subtitle: 'Via Diretta (APC donatore → acuto) vs Via Indiretta (APC ricevente → cronico)',
           accent: 'indigo',
-          nodeIds: ['n7-allorecognition'],
-          stepArrows: {
-            'n7-allorecognition': {
-              label: '9 → 10 · Attivazione T e B alloreattivi contro l’endotelio dell’organo trapiantato',
-              type: 'activates'
-            }
-          }
+          nodeIds: ['n7-allorecognition']
         },
         {
           id: 'branch-rejection-gvhd',
@@ -735,6 +844,19 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
         'Padroneggiare le 3E dell’immunoediting tumorale, l’immunoterapia moderna (anti-PD-1, anti-CTLA-4, CAR-T) e il quadro diagnostico delle immunodeficienze primarie (SCID, Bruton) e dell’HIV/AIDS.',
       tone: 'purple',
       backdrop: 'onco-pid',
+      problemSolution: {
+        problem:
+          'Qui il problema è l’opposto dell’autoimmunità: il sistema immunitario è troppo debole o paralizzato, o perché spento ad arte dal tumore (PD-L1) o perché rotto da mutazioni congenite (SCID) o da HIV-1.',
+        solution:
+          'In oncologia togliamo i freni con anti-PD-1/CTLA-4 o riprogrammiamo linfociti CAR-T; nelle immunodeficienze interveniamo precocemente con screening TREC/HSCT o terapia antiretrovirale ART.',
+        outcome:
+          'Trasformiamo tumori refrattari e deficit immunitari un tempo fatali in condizioni curabili o controllabili a lungo termine.'
+      },
+      bifurcationHeader: {
+        title: 'Due facce del deficit di difesa: paralisi indotta dal tumore vs immunodeficienze',
+        reason:
+          'Il Ramo A segue la strategia con cui i tumori evadono il sistema immunitario e come li colpiamo (Checkpoint & CAR-T); il Ramo B confronta i difetti congeniti dell’immunità (SCID) con il deficit acquisito da HIV-1.'
+      },
       primaryImage: 'checkpointImmunotherapy',
       primaryImageCaption: 'Blocco dei checkpoint inibitori (PD-1 / PD-L1 e CTLA-4) per risvegliare i linfociti T citotossici anti-tumore',
       secondaryImage: 'antiviralState',
@@ -748,11 +870,11 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
           nodeIds: ['n8-immunoediting-tme', 'n8-pd1-pdl1', 'n8-cart-crs'],
           stepArrows: {
             'n8-immunoediting-tme': {
-              label: '11 → 12 · Il tumore espone PD-L1 per esaurire i T; gli anticorpi anti-PD-1/CTLA-4 tolgono il freno',
+              label: 'Il tumore espone PD-L1 per esaurire i CTL nel tessuto; gli anticorpi anti-PD-1/CTLA-4 rimuovono questo freno',
               type: 'inhibits'
             },
             'n8-pd1-pdl1': {
-              label: '12 → 13 · Per tumori B/ematologici refrattari: ingegnerizzazione di linfociti CAR-T (anti-CD19)',
+              label: 'Nei tumori B refrattari o privi di MHC-I si ingegnerizzano linfociti CAR-T mirati direttamente su CD19',
               type: 'bridge'
             }
           }
@@ -765,7 +887,7 @@ export const IMMUNOPATHOLOGY_ANATOMICAL_WHITEBOARD: AnatomicalWhiteboardDefiniti
           nodeIds: ['n8-scid-trec', 'n8-hiv-nef'],
           stepArrows: {
             'n8-scid-trec': {
-              label: '14 · Congenite (SCID/Bruton/DiGeorge) vs 15 · Acquisita (HIV-1 distrugge i T CD4+)',
+              label: 'Dalla carenza congenita di linfociti T (SCID) alla distruzione acquisita dei T CD4+ operata dal retrovirus HIV-1',
               type: 'bridge'
             }
           }
